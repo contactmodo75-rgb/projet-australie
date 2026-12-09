@@ -464,6 +464,7 @@ function renderHome(){
    ${next?`<div class="nextc" data-id="${esc(next.id)}"><span class="tl">${ic('check')} Prochaine étape</span><p class="nt">${esc(next.t)}</p><p class="mut ${days(next.due)<0?'late':''}">${esc(fd(next.due,{weekday:'long',day:'numeric',month:'long'}))} · ${rel(days(next.due))}</p>
      <div class="two"><button type="button" class="ghost" data-later>Plus tard</button><button type="button" class="pri" data-doneid="${esc(next.id)}">${ic('check')} C'est fait</button></div></div>`:`<div class="nextc"><span class="tl">${ic('check')} Prochaine étape</span><p class="nt">Tout est fait. Bravo !</p></div>`}
    ${[0,1].includes(new Date().getDay())?`<div class="card bilan" style="margin-bottom:14px"><span class="tl">${ic('clock')} Bilan de la semaine</span>${bilan()}</div>`:''}
+   ${(!C().lastBackup||days(C().lastBackup)<-7)&&list('task').some(t=>t.done)?`<div class="tip" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span>${C().lastBackup?'Ta dernière sauvegarde date de plus d\'une semaine.':'Pas encore de sauvegarde.'} Garde une copie dans iCloud en 1 touche.</span><button type="button" class="pri" id="exp" style="flex:none">Sauvegarder</button></div>`:''}
    <div class="tiles">${s1}${s2}${s3}</div>
    ${wk.length?`<div class="sec"><h3>Aussi cette semaine</h3><a href="#demarches">Tout voir</a></div><div class="card">${wk.slice(0,4).map(taskRow).join('')}</div>`:''}
    <div class="sec"><h3>Plus</h3></div>
