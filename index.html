@@ -471,9 +471,6 @@ function renderHome(){
     <details><summary>${ic('bell','mi')}<span>Rappels sur mon téléphone</span>${ic('chev','ch')}</summary><div class="mbody">
      <p class="mut">L'app ne peut pas envoyer de notifications. Ce bouton crée un fichier d'agenda : un rappel chaque dimanche à 10 h pour tes démarches, et un rappel le jour de chaque démarche. Refais-le si tu changes des dates.</p>
      <button type="button" class="pri" id="ics" style="width:100%">Ajouter mes rappels à l'agenda</button><p class="mut" id="icsMsg"></p></div></details>
-    <details><summary>${ic('bell','mi')}<span>Notifications</span>${ic('chev','ch')}</summary><div class="mbody">
-     <p class="mut">Un bilan chaque dimanche matin et un petit rappel le mercredi soir, avec ta prochaine démarche.${C().pushOn?' <b>Activées le '+esc(fd(C().pushOn,{day:'numeric',month:'long'}))+'.</b>':''}</p>
-     <button type="button" class="pri" id="pushOn" style="width:100%">${C().pushOn?'Réactiver les notifications':'Activer les notifications'}</button><div id="pushOut" style="margin-top:8px"></div></div></details>
     <details><summary>${ic('clock','mi')}<span>Bilan de la semaine</span>${ic('chev','ch')}</summary><div class="mbody">${bilan()}</div></details>
     <details><summary>${ic('phone','mi')}<span>Installer sur l'écran d'accueil</span>${ic('chev','ch')}</summary><div class="mbody">
      <p><b>iPhone</b> : ouvre ce lien dans <b>Safari</b>, touche Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».</p>
