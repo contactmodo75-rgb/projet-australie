@@ -233,12 +233,6 @@ nav{backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.
     <li><b>Conduire</b> : garde toujours ton permis français avec sa traduction NAATI, et le permis international si tu l'as (les loueurs et assureurs le demandent souvent). On roule à gauche.</li>
     <li><b>Acheter une voiture</b> : fais le transfert d'immatriculation (« rego ») au Department of Transport dans les 14 jours et prends une assurance en plus de celle incluse dans la rego.</li>
   </ul>
-  <h3>Ramadan 2028 à Perth</h3>
-  <ul>
-    <li>Il devrait commencer vers le <b>28 janvier 2028</b> (date à confirmer selon la lune) : c'est le plein été.</li>
-    <li>Compte environ <b>14 à 15 h de jeûne</b>, avec souvent plus de 30 °C. Un chantier en extérieur sera très dur ce mois-là.</li>
-    <li>Prévois tôt : un job en intérieur ou de nuit, des horaires adaptés à demander à ton employeur, ou de l'épargne pour travailler moins.</li>
-  </ul>
   <h3>Les codes australiens</h3>
   <ul>
     <li>On se tutoie vite et on s'appelle « mate ». « No worries » veut dire « pas de souci », « arvo » veut dire « après-midi ».</li>
@@ -328,14 +322,11 @@ const PLAN=[
  ['place','Travail',"Prendre en photo chaque fiche de paie (preuve en cas de litige)",14],
  ['place','Formation',"Passer le brevet de premiers secours (First Aid)",21],
  ['avant','France',"Garder ma ligne française (petit forfait) pour recevoir les codes SMS des banques",21],
- ['place','Ramadan',"Ramadan 2028 (vers le 28 janvier) : chercher un job moins physique ou des horaires adaptés",'2027-11-28'],
- ['place','Ramadan',"Ramadan 2028 : avoir assez d'épargne pour pouvoir lever le pied ce mois-là",'2027-12-12'],
  ['retour','Papiers',"Télécharger mon « income statement » dans myGov avant de partir",388],
  ['retour','Argent',"Fermer le compte australien et rapatrier l'argent",392],
  ['retour','Argent',"Récupérer la superannuation (DASP) après le départ",395]
 ];
-const PLANV=3;
-const RAMADAN={debut:'2028-01-28',fin:'2028-02-26'}; // dates estimées, à confirmer selon l'observation de la lune
+const PLANV=4;
 // ---------- Tickets (formations utiles à Perth) ----------
 const TICKETS=[
  {id:'usi',n:'USI',w:'Numéro gratuit, obligatoire avant toute formation officielle',sec:'Tous',d:'5 min en ligne',c:0,r:1,u:'https://www.usi.gov.au'},
@@ -421,9 +412,6 @@ function bilan(){const T=iso(today()),w0=iso(add(today(),-7)),w1=iso(add(today()
    ${late.length?`<div class="kv"><span>En retard</span><b class="late">${late.length}</b></div>`:''}
    <div class="kv"><span>Épargne ajoutée cette semaine</span><b>${fmt(sv,departed()?'AUD':'EUR')}</b></div>
    <p style="margin:10px 0 0"><b>${msg}</b></p>${old?'<p class="mut" style="margin:6px 0 0">Pense à sauvegarder tes données : Plus › Sauvegarder mes données.</p>':''}`}
-function ramadanBanner(){const n=days(RAMADAN.debut),e=days(RAMADAN.fin);
-  if(n>120||e<0)return '';
-  return `<div class="tip">${n>0?`<b>Ramadan dans ${n} jours</b> (vers le ${fdl(RAMADAN.debut)}). C'est l'été à Perth : environ 14 à 15 h de jeûne et souvent plus de 30 °C. Parle tôt à ton employeur pour adapter tes horaires.`:`<b>Ramadan, jour ${1-n}</b>. Bois bien au shour, évite le travail en plein soleil l'après-midi. Ramadan Mubarak !`}</div>`}
 function renderHome(){
   const all=list('task').filter(t=>t.phase!=='valise'),todo=all.filter(t=>!t.done&&t.due).sort((a,b)=>a.due<b.due?-1:1);
   const dn=all.length-all.filter(t=>!t.done).length,pct=all.length?dn/all.length:0;
@@ -449,7 +437,6 @@ function renderHome(){
      <svg class="csun" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="60" fill="#f2b632" opacity=".9"/><circle cx="100" cy="100" r="84" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="4 10" opacity=".6"/></svg></div>
    ${next?`<div class="nextc" data-id="${esc(next.id)}"><span class="tl">${ic('check')} Prochaine étape</span><p class="nt">${esc(next.t)}</p><p class="mut ${days(next.due)<0?'late':''}">${esc(fd(next.due,{weekday:'long',day:'numeric',month:'long'}))} · ${rel(days(next.due))}</p>
      <div class="two"><button type="button" class="ghost" data-later>Plus tard</button><button type="button" class="pri" data-doneid="${esc(next.id)}">${ic('check')} C'est fait</button></div></div>`:`<div class="nextc"><span class="tl">${ic('check')} Prochaine étape</span><p class="nt">Tout est fait. Bravo !</p></div>`}
-   ${ramadanBanner()}
    ${[0,1].includes(new Date().getDay())?`<div class="card bilan" style="margin-bottom:14px"><span class="tl">${ic('clock')} Bilan de la semaine</span>${bilan()}</div>`:''}
    <div class="tiles">${s1}${s2}${s3}</div>
    ${wk.length?`<div class="sec"><h3>Aussi cette semaine</h3><a href="#demarches">Tout voir</a></div><div class="card">${wk.slice(0,4).map(taskRow).join('')}</div>`:''}
@@ -661,7 +648,7 @@ async function makeIcs(){
 
 // ---------- Démarrage ----------
 route();
-function migrate(){if(!cfg||(cfg.planV||1)>=PLANV)return;const have=new Set(list('task').map(t=>t.t));
+function migrate(){if(!cfg||(cfg.planV||1)>=PLANV)return;list('task').filter(t=>t.cat==='Ramadan').forEach(t=>{delete items[t.id];if(mode==='db')col.doc(t.id).delete().catch(()=>{})});const have=new Set(list('task').map(t=>t.t));
   PLAN.forEach(([phase,cat,t,off],i)=>{if(!have.has(t))put({id:'p'+i+'-'+uid(),k:'task',phase,cat,t,due:dueFor(phase,off),done:false,o:i})});
   put({...cfg,planV:PLANV});setTimeout(()=>toast('Nouvelles démarches ajoutées à ton plan'),600)}
 function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();ready=true;migrate();render();status(why)}
