@@ -373,7 +373,7 @@ async function enablePush(){const out=$('#pushOut');
    const code=JSON.stringify({...sub.toJSON(),publicKey:k.pub});save({...cfg,pushOn:iso(today())});writeResume();
    $('#pushOut').innerHTML=`<p><b>1.</b> Copie ta clé secrète, puis colle-la dans GitHub (nom : <b>VAPID_PRIVATE_KEY</b>).</p>
     <div class="two"><button type="button" class="pri" data-copy="pushKey">Copier la clé secrète</button><a class="btnlike" href="https://github.com/contactmodo75-rgb/projet-australie/settings/secrets/actions/new" target="_blank" rel="noopener">Ouvrir GitHub</a></div>
-    <textarea id="pushKey" readonly rows="1" style="position:absolute;left:-9999px">${esc(k.priv)}</textarea>
+    <textarea id="pushKey" readonly rows="2" style="width:100%;font-size:12px;margin-top:6px">${esc(k.priv)}</textarea><p class="mut" style="margin:2px 0 0">Elle fait 43 caractères. Si « Copier » ne marche pas, appuie longuement dans la case, puis Tout sélectionner › Copier.</p>
     <p style="margin-top:12px"><b>2.</b> Copie ce code et colle-le dans la conversation avec Claude.</p>
     <textarea id="pushCode" readonly rows="3" style="width:100%;font-size:12px">${esc(code)}</textarea><button type="button" class="pri" data-copy="pushCode" style="width:100%;margin-top:6px">Copier le code</button>`}
   catch(e){out.textContent='Erreur : '+(e&&e.message||e)}}
