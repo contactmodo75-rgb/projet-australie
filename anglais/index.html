@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anglais Perth</title>
+<meta name="claude:search" content="Application personnelle pour apprendre l'anglais du travail avant de partir en Australie, avec un prof IA qui donne chaque jour un cours guidé au micro (explications, pratique, mini-test, devoirs) et un plan du jour. Phrases à construire corrigées, exercices adaptés aux erreurs, pack de mots et test chaque semaine, notes de cours Preply transformées en leçons. On commence par un test de niveau adaptatif, puis on suit un programme de 16 unités avec des petites leçons façon Duolingo : quiz, écoute, dictée, phrases à remettre dans l'ordre, dialogues et oral au micro, avec des flashcards en répétition espacée, des XP et une série de jours. Interface mobile épurée aux couleurs de l'océan et du coucher de soleil.">
+<meta name="theme-color" content="#0b5d6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anglais">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE: un coach bienveillant et rapide, phrases courtes, tutoiement.
+   IDEA: un carnet de leçons de poche, une leçon = une carte qu'on tourne.
+   PICTURE: l'écran Aujourd'hui : anneau d'objectif du jour, série, gros bouton Continuer.
+   COLOUR and TYPE: océan Indien (pétrole profond), soleil couchant de Perth (orange), sable ; Lexend, faite pour lire facilement.
+   LAYOUT: une colonne de 560px max, barre d'onglets en bas, leçon en plein écran avec barre de réponse en bas. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbf6ee,#0c1c21);--card:light-dark(#ffffff,#132c34);--ink:light-dark(#14262b,#eef4f2);--mut:light-dark(#5d6d70,#9db3b5);
+ --line:light-dark(#e8dfd1,#24434c);--sea:light-dark(#0b5d6b,#5cc6d3);--sea2:light-dark(#e2f1f2,#173b44);--sun:#ff8a3d;--sun2:light-dark(#fff0e4,#3a2a1e);
+ --ok:light-dark(#178a55,#4fd18f);--okbg:light-dark(#dff5e9,#123b2a);--ko:light-dark(#c63d2f,#ff7a6b);--kobg:light-dark(#fde6e2,#3d1f1b);--onsea:light-dark(#fff,#062126)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+h1{font-size:28px;line-height:1.1;margin:4px 0 4px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;margin:22px 0 10px;font-weight:700}
+h3{font-size:17px;margin:0 0 4px;font-weight:700}
+p{margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.hero{background:var(--sea);color:var(--onsea);border:0;border-radius:24px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.hero .mut{color:inherit;opacity:.85}
+.hero h1{color:inherit}
+.big{display:block;width:100%;border:0;border-radius:16px;padding:16px 18px;font-weight:800;font-size:18px;background:var(--sun);color:#2a1300;box-shadow:0 4px 0 #c9621f;text-align:left;min-height:56px}
+.big small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #c9621f}
+.big.sea{background:var(--sea);color:var(--onsea);box-shadow:0 4px 0 color-mix(in srgb,var(--sea) 60%,#000)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:700;min-height:46px}
+.btn.pri{background:var(--sea);border-color:var(--sea);color:var(--onsea)}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.tile b{display:block;font-size:24px;line-height:1.1}
+.say{border:0;background:var(--sea2);color:var(--sea);border-radius:12px;width:44px;height:44px;display:inline-grid;place-items:center;flex:none}
+.say svg{width:22px;height:22px}
+.say.lg{width:76px;height:76px;border-radius:22px}.say.lg svg{width:38px;height:38px}
+.ring{display:block}
+.bar{height:10px;border-radius:99px;background:var(--sea2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
+/* nav */
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs[hidden]{display:none}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut);text-decoration:none;padding:6px 0;border-radius:12px;min-height:52px}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current]{color:var(--sea);background:var(--sea2)}
+/* path */
+.path{display:grid;gap:10px}
+.unit{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.unit .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--sea2);color:var(--sea)}
+.unit.done .n{background:var(--ok);color:#fff}
+.unit.cur{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.unit.cur .n{background:var(--sun);color:#2a1300}
+.unit.lock{opacity:.55}
+.dots{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.dots button{border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:12px;padding:5px 8px;font-weight:700;min-height:32px}
+.dots button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.dots button.nx{background:var(--sun);border-color:var(--sun);color:#2a1300}
+.dots button:disabled{opacity:.5;cursor:default}
+/* lesson overlay */
+#ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#ov[hidden]{display:none}
+.ovh{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:640px;width:100%;margin:0 auto}
+.ovh .bar{flex:1;height:14px}
+.x{border:0;background:none;width:44px;height:44px;font-size:28px;line-height:1;color:var(--mut)}
+.hearts{font-weight:800;color:var(--ko);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.hearts svg{width:22px;height:22px}
+.ovb{flex:1;overflow-y:auto;padding:8px 16px 24px;max-width:640px;width:100%;margin:0 auto}
+.ovf{border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--card)}
+.ovf .in{max-width:640px;margin:0 auto;display:grid;gap:10px}
+.ovf.ok{background:var(--okbg);border-color:var(--ok)}.ovf.ko{background:var(--kobg);border-color:var(--ko)}
+.fb{font-weight:800;font-size:18px}.ovf.ok .fb{color:var(--ok)}.ovf.ko .fb{color:var(--ko)}
+.ovf .big{text-align:center}
+.ovf.ok .big{background:var(--ok);box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 60%,#000);color:#fff}
+.ovf.ko .big{background:var(--ko);box-shadow:0 4px 0 color-mix(in srgb,var(--ko) 60%,#000);color:#fff}
+.lbl{font-size:14px;font-weight:700;color:var(--mut);margin:6px 0 10px}
+.q{font-size:24px;font-weight:700;line-height:1.25;margin:0 0 16px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:16px;padding:14px 16px;font-weight:500;font-size:17px;min-height:56px}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--ko);background:var(--kobg)}
+.opt.sel{border-color:var(--sea);background:var(--sea2)}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pairs .opt{font-size:15px;padding:10px 12px;text-align:center}
+.pairs .opt.gone{opacity:.35}
+.ans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tl{border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:17px;min-height:46px}
+.tl.used{visibility:hidden}
+input.txt,textarea.txt{width:100%;font-size:18px;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+textarea.txt{min-height:110px;font-size:16px}
+input.txt:focus,textarea.txt:focus{border-color:var(--sea);outline:none}
+.flash{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:28px 18px;text-align:center;min-height:220px;display:grid;place-items:center;gap:10px}
+.flash .w{font-size:28px;font-weight:800;line-height:1.2}
+.flash .t{font-size:19px;color:var(--mut)}
+.intro{background:var(--sun2);border:2px solid var(--sun);border-radius:22px;padding:22px;text-align:center;display:grid;gap:10px;justify-items:center}
+.intro .w{font-size:30px;font-weight:800;line-height:1.15}
+.tip{background:var(--sea2);border-radius:22px;padding:18px}
+.tip .ex{display:grid;gap:8px;margin-top:12px}
+.tip .ex div{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dlg{display:grid;gap:10px}
+.ln{max-width:88%;padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.ln.me{justify-self:end;background:var(--sea);color:var(--onsea);border:0}
+.ln b{display:block;font-size:12px;opacity:.75}
+.ln.hide span{filter:blur(6px);user-select:none}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:2px solid var(--sea);background:var(--sea2);color:var(--sea);border-radius:18px;min-height:64px;font-weight:800;font-size:17px}
+.mic.on{background:var(--ko);border-color:var(--ko);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.75}}
+.heard{min-height:24px;margin-top:10px;font-style:italic;color:var(--mut)}
+.end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}
+.end .xp{font-size:56px;font-weight:800;color:var(--sun);line-height:1}
+.slide{animation:in .28s ease-out}
+@keyframes in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide,.mic.on{animation:none}.bar i{transition:none}}
+.sk{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.sk span:last-child{text-align:right;font-weight:700}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;margin-top:8px}
+.wk div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mut)}
+.wk i{display:block;width:70%;border-radius:8px 8px 3px 3px;background:var(--sea);min-height:3px}
+.wk i.goal{background:var(--sun)}
+.lex{display:grid;gap:6px;max-height:420px;overflow-y:auto}
+.lex div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.lex .lv{font-size:12px;color:var(--mut);white-space:nowrap}
+label.f{display:grid;gap:6px;font-weight:700;font-size:14px;margin:10px 0}
+label.f input,label.f select{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:400}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:700;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:var(--onsea)}
+.status{font-size:12px;color:var(--mut);text-align:center;margin-top:20px}
+.textbox{background:var(--sea2);border-radius:16px;padding:14px;font-size:17px;margin-bottom:14px}
+.onb{min-height:100vh;display:grid;align-content:center;gap:12px;padding-bottom:40px}
+.mark{width:88px;height:88px}
+@media(max-width:380px){.q{font-size:21px}.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="mut">Chargement de ton app d'anglais…</p></main>
+<nav class="tabs" id="nav" hidden>
+ <a href="#aujourdhui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Aujourd'hui</a>
+ <a href="#reviser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Réviser</a>
+ <a href="#parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Parler</a>
+ <a href="#progres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progrès</a>
+</nav>
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Leçon"></div>
+<script>
+// ===== Programme : 16 unités, une par semaine jusqu'au départ =====
+// w : mots [anglais, français] · s : phrases · g : point de grammaire · d : dialogue (l : [qui, réplique], q : [question, bonne réponse, fausse, fausse])
+const UNITS=[
+{id:'base',t:'Se présenter et se débrouiller',
+ w:[["Nice to meet you","Enchanté"],["Where are you from?","Tu viens d'où ?"],["I'm from France","Je viens de France"],["I live in Perth","J'habite à Perth"],["I don't understand","Je ne comprends pas"],["Could you say that again?","Tu peux répéter ?"],["Could you speak more slowly?","Tu peux parler plus lentement ?"],["What does it mean?","Qu'est-ce que ça veut dire ?"],["How do you spell it?","Comment ça s'écrit ?"],["I'm still learning English","J'apprends encore l'anglais"],["Excuse me","Excusez-moi"],["No worries","Pas de souci"]],
+ s:[["Sorry, I'm still learning English","Désolé, j'apprends encore l'anglais"],["Could you speak more slowly, please?","Tu peux parler plus lentement, s'il te plaît ?"],["I am from France and I live in Perth","Je viens de France et j'habite à Perth"],["What does this word mean?","Que veut dire ce mot ?"],["How do you spell your name?","Comment s'écrit ton nom ?"]],
+ g:{t:"To be : I'm, you're, he's",x:"I'm = I am, you're = you are, he's / she's / it's = he is… À l'oral, les Australiens contractent presque toujours. Négation : I'm not, he isn't. Question : Are you…? Is he…?",e:[["I'm tired","Je suis fatigué"],["She's my boss","C'est ma cheffe"],["Are you new here?","Tu es nouveau ici ?"]]},
+ d:{l:[["Jack","G'day! I'm Jack. What's your name?"],["You","Hi Jack, I'm {name}. Nice to meet you."],["Jack","Where are you from, mate?"],["You","I'm from France. I arrived last week."],["Jack","Welcome to Perth!"]],
+  q:[["Comment s'appelle le collègue ?","Jack","Jake","Josh"],["Quand es-tu arrivé ?","La semaine dernière","Hier","Le mois dernier"]]}},
+{id:'nombres',t:'Nombres, heures et prix',
+ w:[["fifteen","quinze"],["fifty","cinquante"],["a hundred","cent"],["a thousand","mille"],["half past seven","sept heures et demie"],["quarter to eight","huit heures moins le quart"],["in the morning","le matin"],["this arvo","cet après-midi"],["How much is it?","Combien ça coûte ?"],["an hour","de l'heure"],["phone number","le numéro de téléphone"],["What time is it?","Quelle heure est-il ?"]],
+ s:[["It's twenty-five dollars","Ça fait vingt-cinq dollars"],["We start at half past six","On commence à six heures et demie"],["The rent is two hundred and eighty a week","Le loyer est de deux cent quatre-vingts par semaine"],["What time do we finish?","On finit à quelle heure ?"],["Is that one five or five zero?","C'est un-cinq ou cinq-zéro ?"]],
+ g:{t:"Teen ou ty ?",x:"Fifteen (15) : on appuie sur la fin, fif-TEEN. Fifty (50) : on appuie sur le début, FIF-ty. Pareil pour 13/30, 14/40… Les Australiens lisent les numéros chiffre par chiffre, disent souvent « oh » pour zéro et « double » : 0411 = oh four double one.",e:[["Thirteen or thirty?","Treize ou trente ?"],["Oh four double one","Zéro quatre un un"],["Seven fifteen","Sept heures quinze"]]},
+ d:{l:[["Boss","Start's at six thirty tomorrow, mate. Don't be late."],["You","Six thirty in the morning?"],["Boss","Yep. And it's thirty-two dollars an hour."],["You","Great, thanks!"]],
+  q:[["À quelle heure tu commences ?","6 h 30 du matin","6 h 13","16 h 30"],["Combien tu gagnes ?","32 dollars de l'heure","30 dollars de l'heure","23 dollars de l'heure"]]}},
+{id:'arrivee',t:'Aéroport et transports',
+ w:[["passport","le passeport"],["luggage","les bagages"],["customs","la douane"],["to declare","déclarer"],["working holiday visa","le visa vacances-travail"],["bus stop","l'arrêt de bus"],["train station","la gare"],["ticket","le billet"],["to tap on","badger en montant"],["to tap off","badger en sortant"],["platform","le quai"],["Which bus goes to the city?","Quel bus va au centre-ville ?"]],
+ s:[["I have a working holiday visa","J'ai un visa vacances-travail"],["I have some food to declare","J'ai de la nourriture à déclarer"],["Which bus goes to the city?","Quel bus va au centre-ville ?"],["Don't forget to tap off","N'oublie pas de badger en sortant"],["Where can I buy a SmartRider card?","Où puis-je acheter une carte SmartRider ?"]],
+ g:{t:"Can I… ? Could I… ? Demander poliment",x:"Pour demander : Can I + verbe ? Plus poli : Could I… ? Pour chercher un endroit : Where is… ? ou Where can I… ? Ajoute please à la fin et tout passe.",e:[["Can I pay by card?","Je peux payer par carte ?"],["Could I have a ticket, please?","Je pourrais avoir un billet, s'il vous plaît ?"],["Where can I get a taxi?","Où puis-je prendre un taxi ?"]]},
+ d:{l:[["Officer","Good morning. What's the purpose of your visit?"],["You","I'm on a working holiday visa."],["Officer","Any food in your bag?"],["You","Yes, I have some dates and biscuits."],["Officer","Okay, show them to biosecurity over there."]],
+  q:[["Que dois-tu faire avec ta nourriture ?","La montrer à la biosécurité","La jeter à la poubelle","La payer à la douane"],["Pourquoi viens-tu en Australie ?","Un visa vacances-travail","Des études","Voir de la famille"]]}},
+{id:'logement',t:'Trouver un logement',
+ w:[["rent","le loyer"],["bond","la caution"],["room","la chambre"],["housemate","le colocataire"],["bills included","charges comprises"],["landlord","le propriétaire"],["lease","le bail"],["furnished","meublé"],["per week","par semaine"],["available","disponible"],["inspection","la visite"],["to move in","emménager"]],
+ s:[["Is the room still available?","La chambre est encore disponible ?"],["How much is the rent per week?","Le loyer est de combien par semaine ?"],["Are bills included?","Les charges sont comprises ?"],["Can I come to the inspection tomorrow?","Je peux venir visiter demain ?"],["When can I move in?","Quand est-ce que je peux emménager ?"]],
+ g:{t:"Présent simple : I work, he works",x:"Pour les habitudes : I work, you work, we work… mais avec he / she / it on ajoute un s : he works, she lives. Négation : I don't work, he doesn't work. Question : Do you work? Does he work?",e:[["I work six days a week","Je travaille six jours par semaine"],["She lives near the station","Elle habite près de la gare"],["Does the room have a lock?","La chambre a une serrure ?"]]},
+ d:{l:[["You","Hi, is the room still available?"],["Owner","Yes mate, it's two-eighty a week, bills included."],["You","Is it furnished?"],["Owner","Yep, bed and desk. Bond is two weeks' rent."],["You","Can I come and see it tomorrow?"],["Owner","Sure, come at five."]],
+  q:[["Combien coûte la caution ?","Deux semaines de loyer","Un mois de loyer","280 dollars"],["Qu'y a-t-il dans la chambre ?","Un lit et un bureau","Un lit et une armoire","Rien, elle est vide"]]}},
+{id:'banque',t:'Banque, téléphone et papiers',
+ w:[["bank account","le compte bancaire"],["debit card","la carte bancaire"],["fee","les frais"],["ID","la pièce d'identité"],["tax file number","le numéro fiscal (TFN)"],["super","la retraite (superannuation)"],["SIM card","la carte SIM"],["phone plan","le forfait"],["to top up","recharger"],["to transfer money","virer de l'argent"],["to apply online","faire la demande en ligne"],["proof of address","le justificatif de domicile"]],
+ s:[["I'd like to open a bank account","Je voudrais ouvrir un compte bancaire"],["I need a tax file number to work","J'ai besoin d'un TFN pour travailler"],["Are there any monthly fees?","Il y a des frais mensuels ?"],["I want a prepaid SIM card","Je veux une carte SIM prépayée"],["I applied online last week","J'ai fait la demande en ligne la semaine dernière"]],
+ g:{t:"I'd like = je voudrais",x:"I'd like (= I would like) est la façon polie de demander, plus polie que I want. Suivi d'un nom (I'd like a coffee) ou de to + verbe (I'd like to open an account). Question : Would you like… ? = Vous voulez… ?",e:[["I'd like a SIM card, please","Je voudrais une carte SIM, s'il vous plaît"],["I'd like to pay by card","Je voudrais payer par carte"],["Would you like a receipt?","Vous voulez un reçu ?"]]},
+ d:{l:[["Staff","Hi, how can I help you today?"],["You","I'd like to collect my debit card. I opened my account online."],["Staff","No worries. Can I see your passport?"],["You","Here you go."],["Staff","Thanks. Do you have your tax file number yet?"],["You","Not yet. I'll apply this week."]],
+  q:[["Que viens-tu chercher ?","Ta carte bancaire","Une carte SIM","Ton numéro fiscal"],["Que te demande l'employé ?","Ton passeport","Ton adresse","Ton numéro de téléphone"]]}},
+{id:'job',t:'Chercher du travail',
+ w:[["job ad","l'annonce d'emploi"],["résumé","le CV"],["to apply for","postuler à"],["casual","occasionnel (payé à l'heure)"],["full-time","à temps plein"],["labourer","le manœuvre"],["experience","l'expérience"],["reference","la référence"],["White Card","la carte sécurité chantier"],["Are you hiring?","Vous embauchez ?"],["straight away","tout de suite"],["to call back","rappeler"]],
+ s:[["Are you hiring at the moment?","Vous embauchez en ce moment ?"],["I'm looking for work as a labourer","Je cherche du travail comme manœuvre"],["I've got my White Card","J'ai ma White Card"],["I'm available to start straight away","Je suis disponible tout de suite"],["Can I leave my résumé?","Je peux laisser mon CV ?"]],
+ g:{t:"Passé : I worked, I drove",x:"Pour une action finie : verbe + ed (I worked, I started). Beaucoup de verbes sont irréguliers : drive → drove, have → had, go → went, do → did, get → got. Question : Did you work…? Négation : I didn't work.",e:[["I worked as a driver in France","J'ai été chauffeur en France"],["I drove every day","Je conduisais tous les jours"],["Did you call them back?","Tu les as rappelés ?"]]},
+ d:{l:[["You","Hi, sorry to bother you. Are you hiring at the moment?"],["Manager","Maybe. What kind of work are you after?"],["You","Labouring or warehouse work. I've got my White Card."],["Manager","Good. Leave your résumé and your number, I'll call you back."]],
+  q:[["Quel travail cherches-tu ?","Manœuvre ou entrepôt","Chauffeur ou livreur","Serveur ou cuisinier"],["Que va faire le responsable ?","Te rappeler","T'embaucher tout de suite","Te donner une White Card"]]}},
+{id:'entretien',t:"Entretien d'embauche",
+ w:[["Tell me about yourself","Parle-moi de toi"],["hard worker","travailleur"],["reliable","fiable"],["strength","le point fort"],["team player","qui aime le travail en équipe"],["shift","le service, le poste"],["hourly rate","le taux horaire"],["When can you start?","Quand peux-tu commencer ?"],["I learn fast","J'apprends vite"],["driver's licence","le permis de conduire"],["on time","à l'heure"],["trial shift","le jour d'essai"]],
+ s:[["I was a driver in France for a few years","J'ai été chauffeur en France pendant quelques années"],["I'm reliable and always on time","Je suis fiable et toujours à l'heure"],["I learn fast and I work hard","J'apprends vite et je travaille dur"],["I can start on Monday","Je peux commencer lundi"],["Is the trial shift paid?","Le jour d'essai est payé ?"]],
+ g:{t:"Can : ce que tu sais faire",x:"Can + verbe (sans to) : I can drive, I can lift heavy things. Négation : can't. Question : Can you drive a forklift? Réponse courte : Yes, I can / No, I can't. Attention : can (kn) et can't (kaant) se distinguent surtout par le son long.",e:[["I can drive a van","Je sais conduire une camionnette"],["I can't drive a forklift yet","Je ne sais pas encore conduire un chariot élévateur"],["Can you work on Saturdays?","Tu peux travailler le samedi ?"]]},
+ d:{l:[["Manager","So, tell me about yourself."],["You","I'm from France. I was a driver there for a few years. I'm reliable and I learn fast."],["Manager","Can you work early mornings?"],["You","Yes, no problem."],["Manager","Great. Come in for a trial shift on Thursday."]],
+  q:[["Que te propose le responsable ?","Un jour d'essai jeudi","Un contrat d'un an","Un entretien lundi"],["Quel était ton travail en France ?","Chauffeur","Manœuvre","Cuisinier"]]}},
+{id:'chantier',t:'Chantier et sécurité',
+ w:[["hard hat","le casque de chantier"],["steel cap boots","les chaussures de sécurité"],["hi-vis","le gilet fluo"],["site","le chantier"],["toolbox talk","la réunion sécurité"],["Watch out!","Attention !"],["ladder","l'échelle"],["wheelbarrow","la brouette"],["smoko","la pause (familier)"],["sparky","l'électricien (familier)"],["chippy","le charpentier (familier)"],["hazard","le danger"]],
+ s:[["Wear your hard hat on site","Porte ton casque sur le chantier"],["Watch out for the truck!","Attention au camion !"],["Lift with your legs, not your back","Soulève avec les jambes, pas avec le dos"],["Where do you want these bricks?","Où tu veux ces briques ?"],["I need to report a hazard","Je dois signaler un danger"]],
+ g:{t:"Les consignes (impératif)",x:"Sur un chantier on te parle avec le verbe seul : Grab, Move, Bring, Hold. Interdiction : Don't + verbe. Astuce : répète la consigne pour vérifier : « Move the bricks to the truck, right? »",e:[["Grab the shovel","Prends la pelle"],["Don't touch that","Ne touche pas à ça"],["Hold the ladder for me","Tiens-moi l'échelle"]]},
+ d:{l:[["Supervisor","Morning! Put your hi-vis on and grab a shovel."],["You","Okay. Where do you want me?"],["Supervisor","Help the chippy move that timber, then clean up before smoko."],["You","So, move the timber, then clean up, right?"],["Supervisor","Spot on, mate."]],
+  q:[["Qui dois-tu aider ?","Le charpentier","L'électricien","Le chauffeur"],["Que fais-tu avant la pause ?","Tu nettoies","Tu manges","Tu rentres"]]}},
+{id:'entrepot',t:'Entrepôt et manutention',
+ w:[["warehouse","l'entrepôt"],["pallet","la palette"],["forklift","le chariot élévateur"],["box","le carton"],["shelf","l'étagère"],["heavy","lourd"],["label","l'étiquette"],["order","la commande"],["to pick","préparer (une commande)"],["to load","charger"],["to unload","décharger"],["Give me a hand","Donne-moi un coup de main"]],
+ s:[["Put the boxes on the pallet","Mets les cartons sur la palette"],["This box is too heavy for one person","Ce carton est trop lourd pour une seule personne"],["Can you give me a hand?","Tu peux me donner un coup de main ?"],["We need to unload the truck","On doit décharger le camion"],["Where does this order go?","Où va cette commande ?"]],
+ g:{t:"Comparer : heavier, more careful",x:"Mot court : + er (heavy → heavier, big → bigger). Mot long : more + mot (more careful). Irréguliers : good → better, bad → worse. Pour comparer : heavier than…",e:[["This box is heavier than that one","Ce carton est plus lourd que celui-là"],["Be more careful, mate","Fais plus attention"],["The new scanner is better","Le nouveau scanner est mieux"]]},
+ d:{l:[["Team leader","Can you unload truck three and scan every box?"],["You","Sure. Where do the pallets go?"],["Team leader","Bay four, next to the forklift."],["You","Sorry, bay four or bay five?"],["Team leader","Four, mate."]],
+  q:[["Que dois-tu faire avec chaque carton ?","Le scanner","L'étiqueter","L'ouvrir"],["Où vont les palettes ?","Zone 4, à côté du chariot","Zone 5, à côté du camion","Zone 3, à côté du bureau"]]}},
+{id:'livraison',t:'Livraison et conduite',
+ w:[["delivery","la livraison"],["parcel","le colis"],["address","l'adresse"],["Turn left","Tourne à gauche"],["roundabout","le rond-point"],["Give way","Cédez le passage"],["traffic","la circulation"],["fuel","le carburant"],["servo","la station-service (familier)"],["van","la camionnette"],["to sign","signer"],["next door","à côté, le voisin"]],
+ s:[["I have a parcel for you","J'ai un colis pour vous"],["Can you sign here, please?","Vous pouvez signer ici, s'il vous plaît ?"],["Turn left at the roundabout","Tourne à gauche au rond-point"],["In Australia we drive on the left","En Australie on roule à gauche"],["Should I leave it at the door?","Je le laisse devant la porte ?"]],
+ g:{t:"Should : demander ou conseiller",x:"Should + verbe = « devrais » ou « est-ce que je dois ». Pour demander quoi faire : Should I…? Pour conseiller : You should… Négation : shouldn't.",e:[["Should I wait here?","Je dois attendre ici ?"],["You should fill up at the servo","Tu devrais faire le plein à la station"],["You shouldn't park here","Tu ne devrais pas te garer ici"]]},
+ d:{l:[["You","Hi, I have a parcel for Sarah Brown."],["Neighbour","She's at work. You can leave it with me, I'm next door."],["You","Thanks. Can you sign here, please?"],["Neighbour","Sure. Have a good one!"]],
+  q:[["Où est Sarah ?","Au travail","En vacances","À la maison"],["Qui prend le colis ?","La voisine","Sarah","Personne"]]}},
+{id:'consignes',t:'Comprendre le chef',
+ w:[["What do you mean?","Tu veux dire quoi ?"],["Show me, please","Montre-moi, s'il te plaît"],["first","d'abord"],["then","ensuite"],["after that","après ça"],["by the end of the day","d'ici la fin de la journée"],["Got it","C'est compris"],["Is that right?","C'est ça ?"],["to sweep","balayer"],["to stack","empiler"],["to clean up","nettoyer, ranger"],["to knock off","finir le travail"]],
+ s:[["Sorry, can you show me how to do it?","Désolé, tu peux me montrer comment faire ?"],["First I clean up, then I load the van, right?","D'abord je range, ensuite je charge la camionnette, c'est ça ?"],["I need it done by the end of the day","Il me le faut d'ici la fin de la journée"],["Got it, I'll do it straight away","C'est compris, je le fais tout de suite"],["What time do we knock off?","On finit à quelle heure ?"]],
+ g:{t:"Futur : I'll / I'm going to",x:"I'll + verbe = décision sur le moment (I'll do it now). I'm going to + verbe = ce qui est prévu (I'm going to work tomorrow). À l'oral, going to devient souvent gonna.",e:[["I'll help you","Je vais t'aider"],["I'm going to start at seven","Je vais commencer à sept heures"],["We're gonna finish late","On va finir tard"]]},
+ d:{l:[["Boss","Right, first sweep the floor, then stack those boxes, and after that you can knock off."],["You","Sorry, what does knock off mean?"],["Boss","It means finish work. Go home!"],["You","Got it, thanks."]],
+  q:[["Que veut dire « knock off » ?","Finir le travail","Faire une pause","Casser quelque chose"],["Que fais-tu en premier ?","Balayer le sol","Empiler les cartons","Rentrer chez toi"]]}},
+{id:'paie',t:'Paye, heures et droits',
+ w:[["payslip","la fiche de paie"],["wage","le salaire"],["overtime","les heures sup"],["penalty rates","les majorations (week-end, nuit)"],["casual loading","la majoration des contrats occasionnels"],["tax","l'impôt"],["timesheet","la feuille d'heures"],["day off","le jour de repos"],["cash in hand","payé au noir"],["minimum wage","le salaire minimum"],["to get paid","être payé"],["weekly","chaque semaine"]],
+ s:[["When do we get paid?","On est payés quand ?"],["Can I have my payslip, please?","Je peux avoir ma fiche de paie ?"],["I worked forty hours this week","J'ai travaillé quarante heures cette semaine"],["Is Saturday paid at a higher rate?","Le samedi est payé plus cher ?"],["I don't want to be paid cash in hand","Je ne veux pas être payé au noir"]],
+ g:{t:"How much / How many / How long",x:"How much : ce qui ne se compte pas (money, time). How many : ce qui se compte (hours, days, boxes). How long : une durée.",e:[["How much do you pay per hour?","Vous payez combien de l'heure ?"],["How many hours a week?","Combien d'heures par semaine ?"],["How long is the break?","La pause dure combien de temps ?"]]},
+ d:{l:[["You","Hi, I think my payslip is wrong. I worked forty hours, not thirty-five."],["Manager","Let me check your timesheet… You're right, sorry. I'll fix it in the next pay."],["You","Thanks. And do we get paid weekly?"],["Manager","Yep, every Thursday."]],
+  q:[["Combien d'heures as-tu travaillé ?","40 heures","35 heures","45 heures"],["Quand êtes-vous payés ?","Chaque jeudi","Chaque mois","Chaque mardi"]]}},
+{id:'collegues',t:'Discuter avec les collègues',
+ w:[["How was your weekend?","C'était bien ton week-end ?"],["What did you get up to?","Tu as fait quoi ?"],["Not much","Pas grand-chose"],["to grab lunch","aller manger un morceau"],["It's stinking hot","Il fait une chaleur terrible"],["the footy","le foot australien"],["barbie","le barbecue"],["to catch up","se voir, discuter"],["I reckon","Je pense"],["Fair enough","Ça se comprend"],["I don't drink alcohol","Je ne bois pas d'alcool"],["Have a good one","Bonne journée"]],
+ s:[["How was your weekend?","C'était bien ton week-end ?"],["I went to the beach with some friends","Je suis allé à la plage avec des amis"],["I reckon it's going to be hot today","Je pense qu'il va faire chaud aujourd'hui"],["Thanks, but I don't drink alcohol","Merci, mais je ne bois pas d'alcool"],["Do you want to grab lunch?","Tu veux aller manger un morceau ?"]],
+ g:{t:"Questions avec do / did",x:"Au présent : Do you like…? Au passé : Did you go…? Avec un mot interrogatif : What did you do? Where do you live? Réponse courte : Yes, I did / No, I didn't.",e:[["Did you watch the footy?","Tu as regardé le foot ?"],["What do you do on Sundays?","Tu fais quoi le dimanche ?"],["Where did you go?","Tu es allé où ?"]]},
+ d:{l:[["Colleague","How ya going? Good weekend?"],["You","Yeah, good thanks. I went to Cottesloe Beach on Sunday."],["Colleague","Nice! We're having a barbie on Friday, wanna come?"],["You","Sounds great. I don't drink alcohol, but I'll bring some halal sausages."],["Colleague","Fair enough, mate. No worries!"]],
+  q:[["Qu'est-ce qu'un « barbie » ?","Un barbecue","Une fête d'anniversaire","Un match"],["Où es-tu allé dimanche ?","À la plage de Cottesloe","À la mosquée","Au travail"]]}},
+{id:'aussie',t:'Parler comme un Australien',
+ w:[["mate","le pote"],["arvo","l'après-midi"],["brekkie","le petit-déjeuner"],["How ya going?","Ça va ?"],["heaps","beaucoup, plein"],["keen","partant, motivé"],["ute","le pick-up"],["thongs","les tongs"],["Good on ya","Bien joué"],["She'll be right","Ça va aller"],["Too easy","Pas de problème"],["bloke","le gars"]],
+ s:[["Thanks heaps, mate","Merci beaucoup, mon pote"],["See you this arvo","À cet après-midi"],["I'm keen to work on Saturday","Je suis partant pour travailler samedi"],["Don't worry, she'll be right","T'inquiète, ça va aller"],["Can you move the ute?","Tu peux déplacer le pick-up ?"]],
+ g:{t:"Les Australiens raccourcissent tout",x:"Ils coupent les mots et ajoutent -o ou -ie : afternoon → arvo, breakfast → brekkie, service station → servo, barbecue → barbie, Australian → Aussie. « How ya going? » veut dire « Ça va ? » : réponds « Good thanks, you? ».",e:[["Good thanks, you?","Bien merci, et toi ?"],["Let's have a barbie","Faisons un barbecue"],["Meet me at the servo","Retrouve-moi à la station-service"]]},
+ d:{l:[["Boss","How ya going, mate?"],["You","Good thanks, you?"],["Boss","Not bad. Can you work this arvo? We're short a bloke."],["You","Too easy. What time?"],["Boss","One o'clock. Good on ya!"]],
+  q:[["Que demande le patron ?","Si tu peux travailler cet après-midi","Si tu veux un café","Si tu as un pick-up"],["Que veut dire « Too easy » ici ?","Pas de problème","C'est trop facile","Je refuse"]]}},
+{id:'vie',t:'Courses, halal, mosquée et santé',
+ w:[["halal","halal"],["Does it contain pork?","Il y a du porc dedans ?"],["mosque","la mosquée"],["prayer time","l'heure de la prière"],["supermarket","le supermarché"],["chemist","la pharmacie"],["GP","le médecin généraliste"],["appointment","le rendez-vous"],["I feel sick","Je me sens malade"],["headache","le mal de tête"],["receipt","le ticket de caisse"],["Can I get a wrap?","Je peux avoir un wrap ?"]],
+ s:[["Is this meat halal?","Cette viande est halal ?"],["Is there a mosque near here?","Il y a une mosquée près d'ici ?"],["I need a short break to pray","J'ai besoin d'une courte pause pour prier"],["I'd like to book an appointment with a GP","Je voudrais prendre rendez-vous chez un généraliste"],["Can I get something for a headache?","Je peux avoir quelque chose contre le mal de tête ?"]],
+ g:{t:"There is / there are = il y a",x:"There is (there's) + singulier, there are + pluriel. Question : Is there…? Are there…? Négation : there isn't / there aren't. Parfait pour chercher quelque chose : Is there a mosque near here?",e:[["There's a halal butcher on this street","Il y a une boucherie halal dans cette rue"],["Are there any prayer rooms?","Il y a des salles de prière ?"],["There aren't any buses tonight","Il n'y a pas de bus ce soir"]]},
+ d:{l:[["You","Excuse me, is the chicken in this pie halal?"],["Staff","Hmm, I'm not sure. Let me check."],["Staff","Sorry, it isn't. But the lamb wraps are halal."],["You","Great, I'll get a lamb wrap then."]],
+  q:[["Le poulet est-il halal ?","Non","Oui","Le vendeur ne sait pas"],["Que vas-tu prendre ?","Un wrap à l'agneau","Une tourte au poulet","Rien"]]}},
+{id:'urgences',t:'Urgences et problèmes',
+ w:[["emergency","l'urgence"],["Call triple zero!","Appelle le 000 !"],["ambulance","l'ambulance"],["I'm hurt","Je suis blessé"],["I cut my hand","Je me suis coupé la main"],["It hurts here","J'ai mal ici"],["first aid kit","la trousse de secours"],["I've lost my wallet","J'ai perdu mon portefeuille"],["police station","le commissariat"],["Help!","À l'aide !"],["accident","l'accident"],["Are you okay?","Ça va, tu n'as rien ?"]],
+ s:[["Help! We need an ambulance","À l'aide ! On a besoin d'une ambulance"],["My colleague fell off the ladder","Mon collègue est tombé de l'échelle"],["Where is the first aid kit?","Où est la trousse de secours ?"],["I've lost my wallet and my cards","J'ai perdu mon portefeuille et mes cartes"],["Can you call triple zero, please?","Tu peux appeler le 000, s'il te plaît ?"]],
+ g:{t:"I've lost, I've hurt (present perfect)",x:"I have (I've) + participe passé, pour un fait passé qui compte maintenant : I've lost my keys (je ne les ai toujours pas). Très fréquent pour expliquer un problème.",e:[["I've hurt my back","Je me suis fait mal au dos"],["Have you seen my phone?","Tu as vu mon téléphone ?"],["He's fallen","Il est tombé"]]},
+ d:{l:[["Operator","Triple zero. Police, fire or ambulance?"],["You","Ambulance, please. My colleague fell off a ladder."],["Operator","Is he breathing?"],["You","Yes, but his leg really hurts."],["Operator","What's the address?"],["You","Twelve Smith Street, Joondalup."]],
+  q:[["Que s'est-il passé ?","Un collègue est tombé d'une échelle","Un accident de voiture","Un incendie"],["Le collègue respire-t-il ?","Oui","Non","On ne sait pas"]]}}
+];
+const LESSONS=['Mots 1','Mots 2','Phrases','Écoute','Bilan'];
+const SURVIE=[["Sorry, I'm still learning English.","Désolé, j'apprends encore l'anglais."],["Could you speak more slowly, please?","Tu peux parler plus lentement, s'il te plaît ?"],["Could you say that again?","Tu peux répéter ?"],["How do you spell that?","Comment ça s'écrit ?"],["I'm looking for work.","Je cherche du travail."],["I can start straight away.","Je peux commencer tout de suite."],["I need a short break to pray.","J'ai besoin d'une courte pause pour prier."],["Is it halal?","C'est halal ?"],["Where is the train station?","Où est la gare ?"],["No worries, mate!","Pas de souci, mon pote !"],["What do you mean?","Tu veux dire quoi ?"],["Can you show me, please?","Tu peux me montrer, s'il te plaît ?"]];
+// Questions d'entretien et de la vie courante, avec une réponse modèle
+const QA=[
+ ["Tell me about yourself.","Parle-moi de toi.","My name is {name}. I'm from France and I'm on a working holiday visa. I was a driver for a few years. I'm reliable and I learn fast."],
+ ["Why do you want this job?","Pourquoi veux-tu ce travail ?","I like physical work. I'm a hard worker and I want to learn new skills."],
+ ["Have you done this kind of work before?","Tu as déjà fait ce genre de travail ?","Not in Australia, but I learn fast and I'm happy to start with any task."],
+ ["When can you start?","Quand peux-tu commencer ?","I can start straight away."],
+ ["Have you got a White Card?","Tu as une White Card ?","Yes, I've got my White Card."],
+ ["Can you work weekends?","Tu peux travailler le week-end ?","Yes, I can work on Saturdays."],
+ ["Have you got a driver's licence?","Tu as le permis ?","Yes, I have a French licence with an official translation."],
+ ["What are your strengths?","Quels sont tes points forts ?","I'm reliable, I'm always on time and I work well in a team."],
+ ["How long are you staying in Australia?","Tu restes combien de temps en Australie ?","I'm staying for one year."],
+ ["Do you have any questions for me?","Tu as des questions ?","Yes. What are the hours, and what's the hourly rate?"],
+ ["How was your weekend?","C'était bien ton week-end ?","Good thanks. I went to the beach. How about you?"],
+ ["Where are you living at the moment?","Tu habites où en ce moment ?","I'm renting a room in a share house near the train station."]
+];
+// ===== Test de niveau v2 : adaptatif, par blocs A1 → B2 =====
+// Un bloc est validé à 70 %. On passe au bloc suivant seulement si le précédent est validé.
+// k : compétence · t : mcq, listen, read, dictee, write · o : options, la première est la bonne
+const TESTV=2;
+const TBLOCKS=[
+ {lv:'A1',items:[
+  {k:'gram',t:'mcq',q:"I ___ from France.",o:["am","is","are","be"]},
+  {k:'gram',t:'mcq',q:"___ you work on Saturdays?",o:["Do","Does","Are","Is"]},
+  {k:'listen',t:'listen',a:"It's half past seven.",q:"Quelle heure est-il ?",o:["7 h 30","7 h 15","6 h 30","7 h 45"]},
+  {k:'spell',t:'dictee',a:"my phone number",q:"Écris ce que tu entends"},
+  {k:'write',t:'write',fr:"Je suis fatigué.",a:"I'm tired.",q:"Écris cette phrase en anglais"}]},
+ {lv:'A2',items:[
+  {k:'gram',t:'mcq',q:"Yesterday I ___ to the beach.",o:["went","go","gone","was go"]},
+  {k:'gram',t:'mcq',q:"She ___ in a warehouse.",o:["works","work","is work","working"]},
+  {k:'gram',t:'mcq',q:"How ___ hours do you work a week?",o:["many","much","long","often"]},
+  {k:'gram',t:'mcq',q:"There ___ two pallets near the door.",o:["are","is","be","has"]},
+  {k:'listen',t:'listen',a:"Can you start on Tuesday at seven?",q:"Quand commences-tu ?",o:["Mardi à 7 h","Jeudi à 7 h","Mardi à 11 h","Lundi à 7 h"]},
+  {k:'listen',t:'listen',a:"The rent is two hundred and eighty a week, but bills aren't included.",q:"Qu'as-tu compris ?",o:["280 par semaine, sans les charges","280 par semaine, charges comprises","228 par semaine, sans les charges","280 par mois, sans les charges"]},
+  {k:'read',t:'read',x:"Room for rent in Fremantle. $250 per week, bills included. Bond: 2 weeks. Available now. No smoking.",q:"Combien coûte la caution ?",o:["500 dollars","250 dollars","2 dollars","Rien"]},
+  {k:'spell',t:'dictee',a:"I'm looking for work",q:"Écris ce que tu entends"},
+  {k:'write',t:'write',fr:"Je cherche une chambre près de la gare.",a:"I'm looking for a room near the train station.",q:"Écris cette phrase en anglais"}]},
+ {lv:'B1',items:[
+  {k:'gram',t:'mcq',q:"I've ___ in Perth since March.",o:["lived","live","living","lives"]},
+  {k:'gram',t:'mcq',q:"If it rains tomorrow, we ___ work inside.",o:["will","would","are","did"]},
+  {k:'gram',t:'mcq',q:"I'm not used to ___ on the left.",o:["driving","drive","drove","driven"]},
+  {k:'gram',t:'mcq',q:"The boss told me ___ the boxes on the pallet.",o:["to put","put","putting","that put"]},
+  {k:'listen',t:'listen',a:"Sorry mate, we're not hiring at the moment, but leave your number with me.",q:"Que dit la personne ?",o:["Pas d'embauche pour l'instant, mais laisse ton numéro","Ils embauchent à partir de lundi, laisse ton numéro","Il faut rappeler le patron demain","Tu peux commencer maintenant si tu laisses ton numéro"]},
+  {k:'listen',t:'listen',a:"We're short a bloke this arvo. Are you keen to stay back?",q:"Que te demande-t-on ?",o:["Il manque quelqu'un cet après-midi, tu peux rester ?","Il manque un outil cet après-midi, tu peux en chercher un ?","Tu dois partir plus tôt cet après-midi","Le chef revient cet après-midi, tu l'attends ?"]},
+  {k:'read',t:'read',x:"Casual labourers wanted. $33/hr, Saturdays paid at time and a half. Must have a White Card and own transport. Start ASAP.",q:"Le samedi est payé :",o:["1,5 fois le tarif","le même tarif","le double","moins cher"]},
+  {k:'spell',t:'dictee',a:"I need a short break to pray",q:"Écris ce que tu entends"},
+  {k:'write',t:'write',fr:"Est-ce que je peux finir plus tôt vendredi ? J'ai un rendez-vous.",a:"Can I finish early on Friday? I have an appointment.",q:"Écris ces phrases en anglais"}]},
+ {lv:'B2',items:[
+  {k:'gram',t:'mcq',q:"I wish I ___ more English before I came here.",o:["had learned","learned","have learned","would learn"]},
+  {k:'gram',t:'mcq',q:"By the time you arrive, we ___ the truck.",o:["will have unloaded","will unload","unloaded","have unloaded"]},
+  {k:'gram',t:'mcq',q:"He asked me where I ___.",o:["lived","did live","do live","living"]},
+  {k:'gram',t:'mcq',q:"The job was ___ than I expected.",o:["far harder","more hard","hardest","much more harder"]},
+  {k:'listen',t:'listen',fast:1,a:"Make sure you tap off when you get off, otherwise you'll be charged the full fare.",q:"Que dit le message ?",o:["Badge en descendant, sinon tu paies le plein tarif","Badge en montant, sinon tu paies une amende","Le trajet est gratuit si tu badges en descendant","Tu dois descendre au terminus pour badger"]},
+  {k:'listen',t:'listen',fast:1,a:"If you're not up to it, no dramas, just let the supervisor know before you knock off.",q:"Que te dit-on ?",o:["Si tu n'y arrives pas, pas de souci, préviens le chef avant de finir","Si tu n'es pas en haut, préviens le chef avant de commencer","S'il y a un problème, appelle les secours avant de partir","Si tu finis tôt, préviens le chef pour avoir plus d'heures"]},
+  {k:'read',t:'read',x:"Due to the extreme heat, the toolbox talk will be held at 6:15 sharp and all crew must knock off by 1 pm. Hydration breaks are mandatory every hour.",q:"Que dit le message ?",o:["Réunion à 6 h 15 pile, fin à 13 h au plus tard, pause pour boire chaque heure","Réunion à 13 h, début à 6 h 15, pauses facultatives","Le chantier est fermé à cause de la chaleur","Réunion à 6 h 15, fin à 13 h, une seule pause dans la journée"]},
+  {k:'spell',t:'dictee',a:"Could you let me know when the delivery arrives",q:"Écris ce que tu entends"},
+  {k:'write',t:'write',fr:"Si j'avais su, je serais venu plus tôt.",a:"If I had known, I would have come earlier.",q:"Écris cette phrase en anglais"}]}
+];
+const SKILLS={gram:'Grammaire',listen:'Écoute',read:'Lecture',spell:'Orthographe',write:'Écrire des phrases'};
+const SKILL_TIP={gram:"Lis bien la carte « astuce » au début de chaque leçon Phrases, puis fais l'Atelier phrases.",listen:"Fais « Écoute express » 3 fois par semaine, d'abord en vitesse lente puis normale.",read:"Lis les dialogues en entier avant de répondre aux questions.",spell:"Dans les leçons, tape les réponses au lieu de les deviner.",write:"Fais l'Atelier phrases et le cours avec le prof : c'est en écrivant tes propres phrases qu'on progresse."};
+
+</script>
+<script>
+{
+// ---------- Outils ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{const p=String(s||'').split('-').map(Number);return p.length===3&&p[0]?new Date(p[0],p[1]-1,p[2]):today()};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const daysTo=s=>Math.round((pd(s)-today())/864e5);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const uniq=a=>[...new Set(a)];
+const fdate=s=>pd(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const IC={spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/>',
+ fire:'<path d="M12 22c4.4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8 0 4 2.6 7 7 7z"/>',
+ heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+ turtle:'<path d="M4 15c0-4 3.6-7 8-7s8 3 8 7z"/><path d="M6 15l-1 3M18 15l1 3M20 13h2"/>'};
+const ic=(n,fill)=>`<svg viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const sayBtn=(t,cls='',extra='')=>`<button type="button" class="say ${cls}" data-say="${esc(t)}" ${extra} aria-label="Écouter">${ic('spk')}</button>`;
+const slowBtn=t=>`<button type="button" class="say" data-say="${esc(t)}" data-slow aria-label="Écouter lentement" title="Lentement">${ic('turtle')}</button>`;
+const nm=t=>String(t).replace(/\{name\}/g,(me&&me.name)||'Alex');
+
+// ---------- Comparaison des réponses ----------
+const CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is","that's":"that is","what's":"what is","there's":"there is","i'd":"i would","i'll":"i will","you'll":"you will","we'll":"we will","she'll":"she will","i've":"i have","we've":"we have","you've":"you have","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","shouldn't":"should not","haven't":"have not","let's":"let us","where's":"where is","how's":"how is"};
+function norm(s){s=String(s).toLowerCase().replace(/[’‘`´]/g,"'").normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return s.split(' ').map(w=>CONTR[w]||w).join(' ').replace(/'/g,'').replace(/\bcan not\b/g,'cannot')}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function typed(input,answer){const a=norm(input),b=norm(answer);if(!a)return 'ko';if(a===b)return 'ok';
+ const tol=b.length>=12?2:b.length>=4?1:0;return lev(a,b)<=tol?'almost':'ko'}
+function overlap(target,heard){const t=norm(target).split(' '),h=norm(heard).split(' ');let n=0;const pool=h.slice();
+ t.forEach(w=>{const k=pool.indexOf(w);if(k>=0){n++;pool.splice(k,1)}});return t.length?n/t.length:0}
+
+// ---------- Voix ----------
+let VOICE=null,TTS=null,DICT=null,AC=null;
+const hasSS=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function pickVoice(){try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/en[-_]AU/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if(hasSS()){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+function rate(o){return o&&o.slow||me&&me.slow?0.7:o&&o.fast?1.05:0.92}
+function say(t,o){t=nm(t);if(hasSS()&&(VOICE||!TTS)){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:'en-AU';if(VOICE)u.voice=VOICE;u.rate=rate(o);speechSynthesis.speak(u);return}catch(e){}}
+ if(TTS)TTS.speak(t,{language:'en',rate:Math.max(.7,rate(o))}).catch(()=>{})}
+function sayLines(lines){lines=lines.map(([w,t])=>[w,nm(t)]);
+ if(hasSS()&&(VOICE||!TTS)){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const other=vs.find(v=>v!==VOICE&&/en[-_](AU|GB)/i.test(v.lang))||VOICE;
+  lines.forEach(([w,t])=>{const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:'en-AU';const v=w==='You'?other:VOICE;if(v)u.voice=v;u.pitch=w==='You'?1.15:.9;u.rate=rate();speechSynthesis.speak(u)});return}catch(e){}}
+ if(TTS)TTS.speak(lines.map(([w,t])=>({text:t,voice:w==='You'?'airy':'rounded',language:'en'}))).catch(()=>{})}
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}}
+function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,990]:[240,190]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;const s=t+i*.09;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.1,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.2);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.22)})}catch(e){}}
+
+// ---------- Données ----------
+const LS='anglais-perth-v1',BOX=[0,1,3,7,14,30,60];
+let me=null,cards={},mode='loading',ready=false,col=null,S=null;
+const DEF=()=>({id:'me',k:'me',name:'',depart:'2027-03-29',start:iso(today()),xp:0,days:{},prog:{},tests:[],slow:false,goal:30,best:0,onb:false});
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({me,cards,packs,wts,plessons,cours}))}catch(e){}}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');me=o.me||null;cards=o.cards||{};packs=o.packs||{};wts=o.wts||{};plessons=o.plessons||{};cours=o.cours||{}}catch(e){}}
+function putDoc(o){if(!ready)return;if(mode==='db')col.doc(o.id).set(o).catch(()=>setStatus('Erreur de sauvegarde, réessaie dans un instant.'));else lsSave()}
+const saveMe=()=>putDoc(me);
+const cid=en=>'c_'+String(en).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+function addCard(en,fr,u,box=1,dueIn=1){const id=cid(en);if(cards[id])return;const c={id,k:'c',en,fr,u,box,due:iso(addD(today(),dueIn))};cards[id]=c;putDoc(c)}
+function grade(c,good){c=cards[c.id]||c;c.box=good?Math.min((c.box||0)+1,BOX.length-1):1;c.due=iso(addD(today(),good?BOX[c.box]:1));c.seen=(c.seen||0)+1;cards[c.id]=c;putDoc(c)}
+const cardList=()=>Object.values(cards).filter(c=>c.k==='c');
+const dueCards=()=>{const t=iso(today());return cardList().filter(c=>c.due<=t).sort((a,b)=>a.due<b.due?-1:1)};
+const prog=i=>me.prog[i]||0;
+const unitsDone=()=>UNITS.filter((_,i)=>prog(i)>=5).length;
+function addXP(n){if(n<=0)return;me.xp+=n;const d=iso(today());me.days[d]=(me.days[d]||0)+n;me.best=Math.max(me.best||0,streak())}
+function streak(){let d=today(),n=0;if(!me.days[iso(d)])d=addD(d,-1);while(me.days[iso(d)]>0||(me.frozen||[]).includes(iso(d))){n++;d=addD(d,-1)}return n}
+const todayXP=()=>me.days[iso(today())]||0;
+const lastTest=()=>me.tests&&me.tests.length?me.tests[me.tests.length-1]:null;
+function span(){return Math.max(4,(pd(me.depart)-pd(me.start))/864e5/UNITS.length)}
+const planDate=i=>iso(addD(pd(me.start),Math.round(i*span())));
+function expected(){return Math.min(UNITS.length,Math.floor((today()-pd(me.start))/864e5/span())+1)}
+function setStatus(t){const s=$('#status');if(s)s.textContent=t;STATUS=t}
+let STATUS='';
+
+// ---------- Construction des exercices ----------
+const wo=(p,u)=>({en:p[0],fr:p[1],u});
+const isSent=w=>w.en.split(' ').length>=4;
+const ALLW=UNITS.flatMap((U,i)=>U.w.map(p=>wo(p,i))),ALLS=UNITS.flatMap((U,i)=>U.s.map(p=>wo(p,i)));
+function distract(w,key){const pool=isSent(w)?ALLS:ALLW;const near=pool.filter(x=>x.u===w.u&&x[key]!==w[key]);
+ let c=uniq(shuffle(near).map(x=>x[key]));if(c.length<3)c=uniq(c.concat(shuffle(pool).map(x=>x[key]))).filter(v=>v!==w[key]);return c.slice(0,3)}
+function prep(e){if(e.o||!e.w&&!e.ws)return e;
+ if(e.t==='en2fr'||e.t==='listen')e.o=shuffle([e.w.fr,...distract(e.w,'fr')]);
+ if(e.t==='fr2en')e.o=shuffle([e.w.en,...distract(e.w,'en')]);
+ if(e.t==='order'){const toks=e.w.en.split(' ');const other=shuffle(ALLS.filter(x=>x.en!==e.w.en)).flatMap(x=>x.en.split(' ')).map(x=>x.replace(/[?!.,]/g,'')).filter(x=>x&&!toks.some(t=>norm(t)===norm(x)));
+  e.o=shuffle(toks.concat(uniq(other).slice(0,2)))}
+ if(e.t==='pairs'){e.L=shuffle(e.ws);e.R=shuffle(e.ws)}
+ return e}
+function buildLesson(ui,n){const U=UNITS[ui],W=U.w.map(p=>wo(p,ui)),Sx=U.s.map(p=>wo(p,ui));let q=[];
+ if(n<2){const ws=W.slice(n*6,n*6+6);
+  ws.forEach((w,i)=>{q.push({t:'intro',w});q.push(i%2?{t:'listen',w}:{t:'en2fr',w})});
+  q.push({t:'pairs',ws:pick(ws,5)});
+  shuffle(ws).forEach((w,i)=>q.push(i%2===0&&w.en.length<=24?{t:'spell',w}:{t:'fr2en',w}));
+  q.push({t:'dictee',w:pick(ws.filter(w=>w.en.length<=20),1)[0]||ws[0]})}
+ else if(n===2){const mid=[...Sx.map(w=>({t:'order',w})),{t:'listen',w:Sx[1]},{t:'listen',w:Sx[3]},{t:'dictee',w:wo(U.g.e[0],ui)}];
+  q=[{t:'tip',g:U.g},...shuffle(mid),{t:'write',w:Sx[4]},{t:'write',w:wo(U.g.e[1],ui)},{t:'speak',w:Sx[0]},{t:'speak',w:Sx[2]}]}
+ else if(n===3){q=[{t:'dlg',d:U.d},...U.d.q.map(x=>({t:'dq',d:U.d,x,o:shuffle(x.slice(1))}))];
+  U.d.l.forEach((l,li)=>{if(l[0]==='You')q.push({t:'role',d:U.d,li,w:{en:l[1],fr:''}})});
+  pick(W,2).forEach(w=>q.push({t:'listen',w}))}
+ else{const ws=pick(W,6),ss=pick(Sx,3);
+  q=[{t:'listen',w:ws[0]},{t:'dictee',w:ws[1]},{t:'spell',w:ws[2]},{t:'fr2en',w:ws[3]},{t:'listen',w:ss[0]},{t:'order',w:ss[1]},{t:'pairs',ws:pick(W,5)},{t:'dictee',w:ws[4]},{t:'write',w:ss[0]},{t:'listen',w:ws[5]},{t:'speak',w:ss[2]}]}
+
+ const errs=errList().filter(x=>x.u!==ui).slice(0,2);if(n!==3&&errs.length)q.splice(n===2?1:0,0,...errs.map(errItem));
+ return q}
+
+// ---------- Sessions ----------
+function open(o){hush();S={i:0,good:0,bad:0,spoke:0,st:null,hearts:null,...o};S.q=S.q.map(prep);S.total=S.q.filter(x=>!['dlg','intro','tip'].includes(x.t)).length;$('#ov').hidden=false;document.body.style.overflow='hidden';draw();auto()}
+function closeOv(){hush();if(ready)saveMe();if(DICT&&S&&S.rec)DICT.stop().catch(()=>{});S=null;$('#ov').hidden=true;document.body.style.overflow='';render()}
+const cur=()=>S&&S.q[S.i];
+function startLesson(ui,n){if(!me.onb){me.onb=true}open({kind:'lesson',ui,n,hearts:3,q:buildLesson(ui,n)})}
+function startReview(list,title){const q=(list||dueCards().slice(0,20)).map(c=>({t:'flash',c}));if(!q.length)return;open({kind:'review',title:title||'Révisions',q})}
+function learnedPool(){const L=cardList().map(c=>({en:c.en,fr:c.fr,u:typeof c.u==='number'?c.u:0}));return L.length>=8?L:ALLW.filter(w=>w.u<=Math.max(0,curUnit()))}
+function startDrill(){const P=learnedPool(),S2=ALLS.filter(s=>s.u<=curUnit());const q=[];
+ pick(P,5).forEach(w=>q.push({t:'listen',w}));pick(S2,3).forEach(w=>q.push({t:'listen',w}));pick(P.filter(w=>w.en.length<=22),2).forEach(w=>q.push({t:'dictee',w}));
+ open({kind:'drill',title:'Écoute express',q:shuffle(q)})}
+function startRepeat(){const P=ALLS.filter(s=>s.u<=curUnit()).concat(SURVIE.map(p=>wo(p,0)));open({kind:'speak',title:'Répéter',q:pick(P,8).map(w=>({t:'speak',w}))})}
+function startQA(){open({kind:'speak',title:'Répondre',q:pick(QA,4).map(x=>({t:'qa',x}))})}
+function startRole(ui){const d=UNITS[ui].d;const q=[{t:'dlg',d,role:1}];d.l.forEach((l,li)=>{if(l[0]==='You')q.push({t:'role',d,li,w:{en:l[1],fr:''}})});open({kind:'speak',title:'Jeu de rôle',q})}
+function tItems(b){return TBLOCKS[b].items.map(it=>({t:'test',it,b,o:it.o?shuffle(it.o):null}))}
+function startTest(){me.onb=true;open({kind:'test',title:'Test de niveau',blk:0,q:tItems(0),ans:[]})}
+function curUnit(){for(let i=0;i<UNITS.length;i++)if(prog(i)<5)return i;return UNITS.length-1}
+
+// ---------- Rendu des exercices ----------
+const PRAISE=['Bravo !','Parfait !','Excellent !','Bien joué !','Good on ya!','Top !'];
+function opts(e,list,right){return `<div class="opts">${list.map((o,k)=>{let c='';if(S.st){if(o===right)c='good';else if(k===S.pick)c='bad'}return `<button type="button" class="opt ${c}" data-o="${k}" ${S.st?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
+function bubbles(d,upto,hideFrom,hideAll){return `<div class="dlg">${d.l.slice(0,upto).map(([w,t],k)=>`<div class="ln ${w==='You'?'me':''} ${hideAll||k>=hideFrom?'hide':''}"><b>${w==='You'?'Toi':esc(w)}</b><span>${esc(nm(t))}</span></div>`).join('')}</div>`}
+function micUI(){if(!DICT)return `<p class="mut">Écoute, répète deux fois à voix haute, puis valide.</p>`;
+ return `<button type="button" class="mic${S.rec?' on':''}" data-mic ${S.st?'disabled':''}>${ic('mic')}${S.rec?"J'écoute… touche pour finir":'Appuie et parle'}</button><p class="heard">${esc(S.heard||'')}</p>${S.msg?`<p class="mut">${esc(S.msg)}</p>`:''}`}
+function body(e){const w=e.w;switch(e.t){
+ case 'intro':return `<p class="lbl">Nouveau mot</p><div class="intro slide">${sayBtn(w.en,'lg')}<div class="w">${esc(w.en)}</div><div class="mut" style="font-size:18px">${esc(w.fr)}</div>${slowBtn(w.en)}</div><p class="mut" style="margin-top:14px">Écoute-le et répète-le à voix haute une fois.</p>`;
+ case 'en2fr':return `<p class="lbl">Que veut dire</p><div class="row" style="margin-bottom:16px">${sayBtn(w.en)}<p class="q" style="margin:0">${esc(w.en)}</p></div>`+opts(e,e.o,w.fr);
+ case 'fr2en':return `<p class="lbl">Comment dit-on en anglais</p><p class="q">${esc(w.fr)}</p>`+opts(e,e.o,w.en);
+ case 'listen':return `<p class="lbl">Écoute et choisis le sens</p><div class="row" style="margin-bottom:18px;justify-content:center">${sayBtn(w.en,'lg')}${slowBtn(w.en)}</div>${S.st?`<p class="q" style="text-align:center">${esc(w.en)}</p>`:''}`+opts(e,e.o,w.fr);
+ case 'spell':return `<p class="lbl">Écris en anglais</p><p class="q">${esc(w.fr)}</p><input class="txt" id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape ta réponse" value="${esc(S.typed||'')}" ${S.st?'disabled':''}><p style="margin-top:10px">${sayBtn(w.en,'','data-hint')} <span class="mut">Indice audio</span></p>`;
+ case 'dictee':return `<p class="lbl">Écris ce que tu entends</p><div class="row" style="margin-bottom:18px;justify-content:center">${sayBtn(w.en,'lg')}${slowBtn(w.en)}</div><input class="txt" id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape en anglais" value="${esc(S.typed||'')}" ${S.st?'disabled':''}>${S.st?`<p class="mut" style="margin-top:8px">${esc(w.fr)}</p>`:''}`;
+ case 'order':{const b=S.built||[];return `<p class="lbl">Traduis en remettant les mots dans l'ordre</p><p class="q">${esc(w.fr)}</p><div class="ans">${b.map((k,j)=>`<button type="button" class="tl" data-built="${j}" ${S.st?'disabled':''}>${esc(e.o[k])}</button>`).join('')}</div><div class="tiles">${e.o.map((t,k)=>`<button type="button" class="tl ${b.includes(k)?'used':''}" data-tile="${k}" ${S.st?'disabled':''}>${esc(t)}</button>`).join('')}</div>`}
+ case 'pairs':{const m=S.matched||[];return `<p class="lbl">Associe les paires</p><div class="pairs">${e.L.map((x,k)=>`<button type="button" class="opt ${m.includes(x.en)?'gone':''} ${S.pl===k?'sel':''} ${S.flashBad==='l'+k?'bad':''}" data-pl="${k}" ${m.includes(x.en)?'disabled':''}>${esc(x.en)}</button><button type="button" class="opt ${m.includes(e.R[k].en)?'gone':''} ${S.pr===k?'sel':''} ${S.flashBad==='r'+k?'bad':''}" data-pr="${k}" ${m.includes(e.R[k].en)?'disabled':''}>${esc(e.R[k].fr)}</button>`).join('')}</div>`}
+ case 'speak':return `<p class="lbl">Dis à voix haute</p><div class="textbox"><div class="row" style="flex-wrap:nowrap">${sayBtn(w.en)}<b style="font-size:20px">${esc(nm(w.en))}</b></div>${w.fr?`<p class="mut" style="margin:8px 0 0">${esc(w.fr)}</p>`:''}</div><div class="row" style="margin-bottom:14px">${slowBtn(w.en)}<span class="mut">Écoute lentement</span></div>`+micUI();
+ case 'tip':{const g=e.g;return `<p class="lbl">Astuce de la leçon</p><div class="tip slide"><h3>${esc(g.t)}</h3><p>${esc(g.x)}</p><div class="ex">${g.e.map(([a,b])=>`<div><span><b>${esc(a)}</b><br><span class="mut">${esc(b)}</span></span>${sayBtn(a)}</div>`).join('')}</div></div>`}
+ case 'dlg':return `<p class="lbl">${e.role?'Jeu de rôle : écoute la scène':'Écoute le dialogue sans lire'}</p><div class="row" style="margin-bottom:14px"><button type="button" class="btn pri" data-play>${ic('spk')} Écouter</button><button type="button" class="btn" data-rev>${S.rev?'Masquer':'Afficher'} le texte</button></div>`+bubbles(e.d,e.d.l.length,0,!S.rev)+`<p class="mut" style="margin-top:12px">${e.role?'Ensuite, tu joueras ton rôle, réplique par réplique.':"Écoute deux fois, puis réponds aux questions. Affiche le texte seulement si tu bloques."}</p>`;
+ case 'dq':return `<div class="row" style="margin-bottom:10px"><button type="button" class="btn sm" data-play>${ic('spk')} Réécouter</button><button type="button" class="btn sm" data-rev>${S.rev?'Masquer':'Voir'} le texte</button></div>${S.rev?bubbles(e.d,e.d.l.length,99):''}<p class="q" style="margin-top:12px">${esc(e.x[0])}</p>`+opts(e,e.o,e.x[1]);
+ case 'role':{const prev=e.d.l[e.li-1];return `<p class="lbl">À toi de jouer</p>`+bubbles(e.d,e.li,99)+`<div class="ln me ${S.rev||S.st?'':'hide'}" style="justify-self:end;margin:10px 0 14px auto;max-width:88%"><b>Toi</b><span>${esc(nm(e.w.en))}</span></div>${S.rev||S.st?'':`<p><button type="button" class="btn sm" data-rev>Voir ma réplique</button></p>`}${prev?`<p style="margin-bottom:10px">${sayBtn(prev[1])} <span class="mut">Réécouter ${esc(prev[0])}</span></p>`:''}`+micUI()}
+ case 'qa':return `<p class="lbl">Réponds à voix haute</p><div class="textbox"><div class="row" style="flex-wrap:nowrap">${sayBtn(e.x[0])}<b style="font-size:20px">${esc(e.x[0])}</b></div><p class="mut" style="margin:8px 0 0">${esc(e.x[1])}</p></div>`+(S.rev?`<p class="lbl">Une bonne réponse</p><div class="tip"><div class="row" style="flex-wrap:nowrap">${sayBtn(e.x[2])}<span>${esc(nm(e.x[2]))}</span></div></div><p class="mut" style="margin-top:10px">Répète-la deux fois, puis adapte-la à toi.</p>`:`<p class="mut">Prends 20 secondes pour répondre en 2 ou 3 phrases, même simples.</p>`+(DICT?micUI():''));
+ case 'flash':{const c=e.c,front=(c.box||0)<3;const A=front?c.en:c.fr,B=front?c.fr:c.en;return `<p class="lbl">${front?'Tu te souviens du sens ?':'Comment dit-on en anglais ?'}</p><div class="flash slide"><div class="w">${esc(A)}</div>${front?sayBtn(c.en):''}${S.flip?`<div class="t">${esc(B)}</div>${front?'':sayBtn(c.en)}`:''}</div>`}
+ case 'test':return testBody(e);
+ case 'chat':return chatBody();
+ case 'cours':return coursBody();
+ case 'info':return `<h1>${esc(e.h)}</h1><p>${esc(e.x)}</p>`;
+ case 'write':return writeBody(e);
+ case 'plist':return `<h1>Pack de la semaine</h1><div class="lex" style="max-height:none">${e.P.words.map(w=>`<div>${sayBtn(w.en)}<span style="flex:1"><b>${esc(w.en)}</b> · ${esc(w.fr)}${w.ex?`<br><span class="mut">${esc(w.ex)} · ${esc(w.exfr)}</span>`:''}</span></div>`).join('')}</div>`}
+ return ''}
+function testBody(e){const it=e.it;let h=`<p class="lbl">${esc(SKILLS[it.k])} · niveau ${esc(TBLOCKS[e.b].lv)}</p>`;
+ if(it.t==='read')h+=`<div class="textbox">${esc(it.x)}</div>`;
+ if(it.t==='listen'||it.t==='dictee'){const left=3-(S.plays||0);h+=`<div style="display:grid;justify-items:center;gap:6px;margin-bottom:16px"><button type="button" class="say lg" data-tplay ${left<=0?'disabled':''} aria-label="Écouter">${ic('spk')}</button><span class="mut">${left>0?`Encore ${left} écoute${left>1?'s':''}`:'Plus d’écoute'}</span></div>`}
+ if(it.t==='write')return h+`<p class="q">${esc(it.fr)}</p><p class="mut">${esc(it.q)}. Pas d'indice : écris ce que tu sais.</p><textarea class="txt" id="tin" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ta phrase en anglais" ${S.checking?'disabled':''}>${esc(S.typed||'')}</textarea>${S.checking?'<p class="mut">Correction…</p>':''}`;
+ h+=`<p class="q">${esc(it.q)}</p>`;
+ if(e.o)return h+`<div class="opts">${e.o.map((o,k)=>`<button type="button" class="opt ${S.pick===k?'sel':''}" data-o="${k}">${esc(o)}</button>`).join('')}</div><p class="mut" style="margin-top:12px">Ne devine pas : si tu ne sais pas, touche « Je ne sais pas ». C'est ce qui rend le test juste.</p>`;
+ if(it.t==='dictee')return h+`<input class="txt" id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape en anglais" value="${esc(S.typed||'')}">`;
+ return h}
+function foot(e){const btn=(t,a)=>`<div class="ovf"><div class="in"><button type="button" class="big" style="text-align:center" ${a}>${t}</button></div></div>`;
+ if(S.st){const ok=S.st!=='ko';const head=S.st==='ok'?PRAISE[S.i%PRAISE.length]:S.st==='almost'?"Presque ! Attention à l'orthographe":'Pas tout à fait';
+  return `<div class="ovf ${ok?'ok':'ko'}" role="status"><div class="in"><div class="fb">${head}</div>${S.answer?`<div>${ok&&S.st==='ok'?'':'Bonne réponse : '}<b>${esc(S.answer)}</b></div>`:''}${S.explain?`<p style="margin:0">${esc(S.explain)}</p>`:!ok&&SAMPLE?`<p id="why" style="margin:0" class="mut">Le prof t'explique…</p>`:''}<button type="button" class="big" data-next>Continuer</button></div></div>`}
+ if(S.kind==='cours')return S.result?btn('Terminer le cours','data-coursend'):`<div class="ovf"><div class="in"><div class="grid2"><button type="button" class="btn" data-cdk ${S.wait?'disabled':''}>Je ne sais pas</button><button type="button" class="big" style="text-align:center" data-csend ${S.wait||!S.cur?'disabled':''}>Envoyer</button></div><button type="button" class="btn sm" data-coursend>Arrêter le cours</button></div></div>`;
+ if(e.t==='info')return btn('Fermer','data-close');
+ if(S.kind==='chat')return `<div class="ovf"><div class="in"><div class="grid2"><button type="button" class="btn" data-chatend>Terminer</button><button type="button" class="big" style="text-align:center" data-send ${S.wait?'disabled':''}>Envoyer</button></div></div></div>`;
+ if(e.t==='plist')return btn('Fermer','data-close');
+ switch(e.t){
+  case 'intro':case 'tip':return btn('Continuer','data-next');
+  case 'dlg':return btn(e.role?'Jouer mon rôle':'Répondre aux questions','data-next');
+  case 'spell':case 'dictee':case 'order':return btn('Vérifier','data-check');
+  case 'write':return S.checking?'':btn('Vérifier','data-check');
+  case 'speak':case 'role':return `<div class="ovf"><div class="in"><button type="button" class="big" style="text-align:center" data-said>Je l'ai dit à voix haute</button><button type="button" class="btn" data-skip>Je ne peux pas parler maintenant</button></div></div>`;
+  case 'qa':return S.rev?btn("Je l'ai répétée",'data-said'):btn('Voir une bonne réponse','data-rev');
+  case 'flash':return S.flip?`<div class="ovf"><div class="in"><div class="grid2"><button type="button" class="btn" style="min-height:56px" data-grade="0">À revoir</button><button type="button" class="big" style="text-align:center" data-grade="1">Je savais</button></div></div></div>`:btn('Voir la réponse','data-flip');
+  case 'test':{const it=e.it;if(it.t==='dictee'||it.t==='write')return S.checking?'':`<div class="ovf"><div class="in"><button type="button" class="big" style="text-align:center" data-tcheck>Valider</button><button type="button" class="btn" data-dk>Je ne sais pas</button></div></div>`;if(e.o)return `<div class="ovf"><div class="in"><button type="button" class="btn" data-dk>Je ne sais pas</button></div></div>`;return ''}}
+ return ''}
+function draw(){if(!S)return;const ov=$('#ov');
+ if(S.done){ov.innerHTML=S.done;return}
+ const e=cur(),n=S.q.length,p=Math.round(S.i/n*100);
+ ov.innerHTML=`<div class="ovh"><button type="button" class="x" data-close aria-label="Quitter">×</button><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>${S.hearts!=null?`<span class="hearts" aria-label="${S.hearts} cœurs">${ic('heart',1)}${S.hearts}</span>`:(S.kind==='test'?`<span class="mut" style="white-space:nowrap">Niveau ${esc(TBLOCKS[e.b].lv)}</span>`:`<span class="mut" style="white-space:nowrap">${S.i+1}/${n}</span>`)}</div><div class="ovb"><div class="slide" id="exb">${e.err?'<p class="chip" style="color:var(--ko)">On revoit une de tes erreurs</p>':''}${body(e)}</div></div>${foot(e)}`;
+ const t=$('#tin');if(t&&!S.st){t.focus({preventScroll:true});const v=t.value;t.value='';t.value=v}}
+function auto(){const e=cur();if(!e||S.done||S.st)return;const w=e.w;
+ if(e.t==='intro'||e.t==='en2fr'||e.t==='listen'||e.t==='dictee')setTimeout(()=>say(w.en),180);
+ if(e.t==='role'){const prev=e.d.l[e.li-1];if(prev&&prev[0]!=='You')setTimeout(()=>say(prev[1]),180)}
+ if(e.t==='qa')setTimeout(()=>say(e.x[0]),180);
+ if(e.t==='flash'&&(e.c.box||0)<3)setTimeout(()=>say(e.c.en),180);
+ if(e.t==='test'&&(e.it.t==='listen'||e.it.t==='dictee')){S.plays=1;setTimeout(()=>say(e.it.a,{fast:e.it.fast}),250)}}
+const DESC={en2fr:e=>`traduire « ${e.w.en} » en français`,fr2en:e=>`traduire « ${e.w.fr} » en anglais`,listen:e=>`écouter « ${e.w.en} » et choisir le sens`,spell:e=>`écrire en anglais « ${e.w.fr} »`,dictee:e=>`écrire ce qu'il entend : « ${e.w.en} »`,order:e=>`remettre les mots dans l'ordre pour traduire « ${e.w.fr} »`,dq:e=>`question de compréhension sur un dialogue : ${e.x[0]}`};
+function judge(st,answer,given){const e=cur();S.st=st;S.answer=answer||'';beep(st!=='ko');if(st==='ko'){S.lastWrong={what:DESC[e.t]?DESC[e.t](e):'exercice',right:e.t==='dq'?e.x[1]:e.t==='en2fr'||e.t==='listen'?e.w.fr:e.w.en,given:given||''};if(S.miss)S.miss.push(e.w?e.w.en+' ('+e.w.fr+')':e.x[0])}
+ if(e.w&&e.t!=='intro'&&e.t!=='speak'&&e.t!=='role'&&!(st!=='ko'&&e.re))logErr(e.w,st==='ko');
+ if(st!=='ko'){if(!e.re)S.good++}else{S.bad++;if(S.hearts!=null)S.hearts--;if(!e.re&&S.q.length<60)S.q.push({...e,re:1,o:e.o&&e.t!=='order'?shuffle(e.o):e.o})}
+ draw();if(st==='ko'&&SAMPLE&&!S.explain)explain()}
+function next(){hush();if(S.hearts!=null&&S.hearts<=0)return finish(false);
+ Object.assign(S,{explain:'',hint:false,checking:false,aiChecked:false,lastWrong:null,st:null,pick:null,typed:'',built:[],matched:[],pl:null,pr:null,flashBad:null,heard:'',msg:'',rev:false,flip:false,rec:false,answer:''});
+ S.i++;if(S.i>=S.q.length)return finish(true);draw();auto()}
+function spoken(){const e=cur();S.spoke++;S.st='ok';S.answer=e.t==='speak'||e.t==='role'?nm(e.w.en):'';beep(true);draw()}
+function evalSpeech(){const e=cur();if(!e||S.st)return;if(S.kind==='chat'){S.typed=((S.typed||'')+' '+(S.heard||'')).trim();S.heard='';draw();return}if(S.kind==='cours'){const h=S.heard;S.heard='';return coursSend(((S.typed||'')+' '+(h||'')).trim())}if(e.t==='test'){draw();return}const target=e.t==='qa'?e.x[2]:nm(e.w.en);
+ const sc=overlap(target,S.heard||'');if(e.t==='qa'){S.rev=true;draw();return}
+ if(sc>=.6)spoken();else{S.msg=S.heard?'Presque ! Réécoute le modèle et réessaie.':"Je n'ai rien entendu. Réessaie.";draw()}}
+
+// ---------- Fin de session ----------
+function endScreen(title,xp,lines,btns){return `<div class="ovb"><div class="end slide"><svg class="mark" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="40" r="22" fill="#ff8a3d"/><path d="M4 62c10-6 20-6 30 0s20 6 30 0 14-5 20-2v24H4z" fill="var(--sea)"/><path d="M4 74c10-6 20-6 30 0s20 6 30 0 14-5 20-2" fill="none" stroke="var(--sea2)" stroke-width="3"/></svg><h1>${title}</h1>${xp!=null?`<div class="xp">+${xp} XP</div>`:''}${lines}<div style="display:grid;gap:10px;width:100%;max-width:420px;margin-top:10px">${btns}</div></div></div>`}
+function finish(ok){const k=S.kind;let xp=0,html='';
+ const acc=S.good+S.bad?Math.round(S.good/(S.good+S.bad)*100):100;
+ if(k==='lesson'){const U=UNITS[S.ui];
+  if(ok){xp=S.good*2+(S.bad===0?5:0);me.prog[S.ui]=Math.max(prog(S.ui),S.n+1);
+   if(S.n<2)U.w.slice(S.n*6,S.n*6+6).forEach(p=>addCard(p[0],p[1],S.ui));if(S.n===2)U.s.forEach(p=>addCard(p[0],p[1],S.ui));
+   addXP(xp);saveMe();const unitDone=S.n===4;
+   html=endScreen(unitDone?'Unité terminée !':'Leçon terminée !',xp,`<p>${acc} % de bonnes réponses · série de ${streak()} jour${streak()>1?'s':''}</p>${unitDone&&S.ui+1<UNITS.length?`<p class="mut">Unité suivante débloquée : ${esc(UNITS[S.ui+1].t)}</p>`:''}`,
+    (S.n<4?`<button type="button" class="big" style="text-align:center" data-endnext>Leçon suivante</button>`:'')+`<button type="button" class="btn" data-close>Fermer</button>`)}
+  else{xp=S.good;addXP(xp);saveMe();html=endScreen('Plus de cœurs',xp,`<p>Pas grave : les erreurs, c'est comme ça qu'on apprend. Recommence la leçon, ça ira plus vite.</p>`,`<button type="button" class="big" style="text-align:center" data-retry>Recommencer</button><button type="button" class="btn" data-close>Fermer</button>`)}}
+ else if(k==='review'||k==='drill'){xp=S.good;addXP(xp);saveMe();html=endScreen(k==='drill'?'Écoute terminée !':'Révisions faites !',xp,`<p>${acc} % de bonnes réponses${k==='review'?` · ${dueCards().length} mot${dueCards().length>1?'s':''} encore à revoir aujourd'hui`:''}</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ else if(k==='speak'){xp=S.spoke*2;addXP(xp);saveMe();html=endScreen('Bien parlé !',xp,`<p>${S.spoke} phrase${S.spoke>1?'s':''} dite${S.spoke>1?'s':''} à voix haute. Plus tu parles, plus ça vient vite.</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ else if(k==='test'){html=testDone()}
+ else if(k==='pack'){if(ok){xp=S.good*2+(S.bad===0?5:0);S.ws.forEach(w=>addCard(w.en,w.fr,'pack'));bump('lessons');if(S.bad===0)bump('perfect')}else xp=S.good;addXP(xp);saveMe();
+  html=endScreen(ok?'Mots de la semaine appris !':'Plus de cœurs',xp,`<p>${ok?'Ces mots reviendront dans tes révisions.':'Recommence, ça ira plus vite.'}</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ else if(k==='weekly'){const total=S.total||1,pct=Math.round(S.good/total*100);const r={id:'wt_'+S.wk,k:'wt',wk:S.wk,good:S.good,total,pct,miss:S.miss.slice(0,12),date:iso(today()),note:''};
+  S.miss.forEach(m=>{const c=cards[cid(m.replace(/ \(.*$/,''))];if(c)grade(c,false)});
+  wts[r.id]=r;putDoc(r);xp=10+S.good;addXP(xp);saveMe();
+  html=endScreen(`Test de la semaine : ${r.good}/${total}`,xp,`<div class="bar" style="width:100%;max-width:420px"><i style="width:${pct}%"></i></div><p>${pct} % de bonnes réponses${S.miss.length?' · les mots ratés reviennent dans tes révisions':''}</p><div class="tip" style="text-align:left;width:100%"><p class="lbl" style="margin-top:0">Message du coach</p><p id="coachFb" style="margin:0;white-space:pre-line"></p></div>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`);
+  S.done=html;draw();coachFeedback(r).then(t=>{r.note=t||'';wts[r.id]=r;putDoc(r)});return}
+ else if(k==='chat'){xp=S.turns*3;bump('spoke',S.turns);addXP(xp);saveMe();html=endScreen('Conversation terminée',xp,`<p>${S.turns} réplique${S.turns>1?'s':''} en anglais. Relis les corrections : ce sont tes erreurs à toi, les plus utiles à retenir.</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ else if(k==='list'){return closeOv()}
+ else if(k==='pl'){xp=S.good*2;S.course.words.concat(S.course.sentences).forEach(w=>addCard(w.en,w.fr,'preply'));bump('lessons');addXP(xp);saveMe();html=endScreen('Cours Preply révisé !',xp,`<p>${S.good+S.bad?Math.round(S.good/(S.good+S.bad)*100):100} % de bonnes réponses. Les mots du cours sont dans tes révisions.</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ if(k==='lesson'&&ok){bump('lessons');if(S.bad===0)bump('perfect')}if(k==='review')bump('reviewed',S.good+S.bad);if(k==='drill')bump('drill');if(k==='speak')bump('spoke',S.spoke);
+ if(checkChest()){saveMe();html=html.replace('</h1>','</h1><p class="chip" style="color:var(--sun)">Coffre des quêtes ouvert : +10 XP et un protège-série</p>')}
+ S.done=html;draw()}
+
+// ---------- Test de niveau ----------
+function tAnswer(s){const e=cur();S.ans.push({k:e.it.k,b:e.b,s,it:e.it});hush();Object.assign(S,{pick:null,typed:'',heard:'',msg:'',plays:0,checking:false,lock:false});S.i++;
+ if(S.i>=S.q.length){const av=avgB(S.ans,S.blk);if(av>=.7&&S.blk<TBLOCKS.length-1){S.blk++;S.q.push(...tItems(S.blk))}else return finish(true)}
+ draw();auto()}
+const avgB=(ans,b)=>{const a=ans.filter(x=>x.b===b);return a.length?a.reduce((x,y)=>x+y.s,0)/a.length:0};
+async function testWrite(){const e=cur(),it=e.it,val=clip(S.typed,300);const loc=typed(val,it.a),ov=overlap(it.a,val);const local=loc==='ok'?1:(loc==='almost'||ov>=.85)?.5:0;
+ if(!SAMPLE)return tAnswer(local);S.checking=true;draw();const S0=S,i0=S.i;
+ try{const r=await SAMPLE.json(`Test de niveau d'anglais. L'élève devait traduire : « ${it.fr} ». Réponse attendue (exemple) : "${it.a}". Sa réponse : "${val}". Note sa réponse : 1 si correcte et naturelle (une autre formulation correcte compte), 0.5 si le sens est bon avec une petite faute, 0 sinon. Sois strict sur la grammaire. JSON : {"score": 0 | 0.5 | 1}`,{modelTier:'quick',cache:false});
+  if(S!==S0||S.i!==i0)return;const sc=[0,.5,1].includes(r&&r.score)?r.score:local;tAnswer(sc)}
+ catch(err){if(S!==S0||S.i!==i0)return;if(err&&err.code==='not_granted')SAMPLE=null;tAnswer(local)}}
+function testScore(ans){let passed=0;for(let b=0;b<TBLOCKS.length;b++){if(ans.some(a=>a.b===b)&&avgB(ans,b)>=.7)passed=b+1;else break}
+ const nb=ans.filter(a=>a.b===passed);const plus=passed<TBLOCKS.length&&nb.length&&avgB(ans,passed)>=.45;
+ const label=passed===0?(plus?'A1 en cours':'Débutant'):TBLOCKS[passed-1].lv+(plus?'+':'');
+ const sk={};Object.keys(SKILLS).forEach(k=>{const a=ans.filter(x=>x.k===k);if(a.length)sk[k]=Math.round(a.reduce((x,y)=>x+y.s,0)/a.length*100)});
+ return{v:TESTV,date:iso(today()),label,passed,sk,pct:Math.round(ans.reduce((a,x)=>a+x.s,0)/ans.length*100),n:ans.length}}
+function testDone(){const r=testScore(S.ans);me.tests.push(r);
+ const skip=r.passed>=4?3:r.passed===3?2:r.passed===2?1:0;me.autoSkip=me.autoSkip||[];let undone=0,done=0;
+ me.autoSkip.slice().forEach(i=>{if(i>=skip){if(prog(i)>=5){me.prog[i]=0;undone++}me.autoSkip=me.autoSkip.filter(x=>x!==i)}});
+ for(let i=0;i<skip;i++){if(prog(i)<5){me.prog[i]=5;me.autoSkip.push(i);done++;UNITS[i].w.forEach((p,j)=>addCard(p[0],p[1],i,2,1+j%7))}}
+ addXP(20);saveMe();
+ const weak=Object.entries(r.sk).sort((a,b)=>a[1]-b[1]).slice(0,2);const prev=me.tests.slice(0,-1).reverse().find(t=>t.v===TESTV);
+ const wrong=S.ans.filter(a=>a.s<1).map(a=>a.it);
+ return endScreen('Ton niveau : '+esc(r.label),20,`<div class="card" style="width:100%;text-align:left">${Object.keys(SKILLS).filter(k=>r.sk[k]!=null).map(k=>skRow(SKILLS[k],r.sk[k],prev&&prev.sk[k])).join('')}</div>
+  <p style="text-align:left">${esc(LVL_TXT[r.passed])}</p>
+  ${done?`<p class="mut" style="text-align:left">${done>1?`Les unités 1 à ${skip} sont validées`:'L’unité 1 est validée'} d'office : leurs mots arrivent dans tes révisions.</p>`:''}${undone?`<p class="mut" style="text-align:left">J'ai rouvert ${undone} unité${undone>1?'s':''} que l'ancien test avait sautée${undone>1?'s':''} : tu les feras dans l'ordre.</p>`:''}
+  ${weak.length?`<p style="text-align:left"><b>À travailler en priorité :</b> ${weak.map(([k])=>esc(SKILLS[k])).join(' et ')}. ${esc(SKILL_TIP[weak[0][0]])}</p>`:''}
+  ${wrong.length?`<details class="card" style="width:100%;text-align:left"><summary><b>Revoir mes erreurs (${wrong.length})</b></summary>${wrong.map(it=>`<p style="margin-top:10px"><span class="mut">${esc(it.x||it.fr||it.a||'')}</span><br>${esc(it.q)}<br><b>${esc(it.o?it.o[0]:it.a)}</b></p>`).join('')}</details>`:''}`,
+  `<button type="button" class="big" style="text-align:center" data-close>Voir mon programme</button>`)}
+const LVL_TXT=["Tu pars presque de zéro, et c'est très bien de le savoir. Le programme commence par les bases utiles tout de suite : se présenter, demander de répéter, les nombres.","Tu as les bases. Le programme va surtout te faire écouter et parler pour que les phrases sortent toutes seules.","Bon niveau de départ. On vise l'aisance au travail : comprendre les consignes rapides, l'accent et l'argot australien.","Tu te débrouilles déjà bien. Concentre-toi sur l'écoute rapide, l'argot et l'oral spontané.","Très bon niveau ! Utilise surtout l'onglet Parler et l'écoute express pour garder le rythme."];
+const skRow=(l,v,pv)=>`<div class="sk"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%"></i></div><span>${v} %${pv!=null&&pv!==v?`<br><small class="mut">${v>pv?'+':''}${v-pv}</small>`:''}</span></div>`;
+
+
+// ---------- Coach IA ----------
+let SAMPLE=null,packs={},wts={};
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+const wkKey=()=>iso(monday(today()));
+const thisPack=()=>packs['pack_'+wkKey()];
+const thisWT=()=>wts['wt_'+wkKey()];
+const clip=(s,n)=>String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,n);
+function profile(){const T=lastTest(),i=curUnit();const weak=cardList().filter(c=>c.box<=1&&(c.seen||0)>=1).slice(0,25).map(c=>c.en);
+ return `Élève : ${me.name||'Alex'}, francophone, part en PVT à Perth (Australie-Occidentale) le ${me.depart} pour travailler comme manœuvre sur chantier, en entrepôt ou comme livreur/chauffeur. Peu de temps : 10 minutes par jour.
+Niveau : ${T&&T.v===TESTV?T.label+' au test (compétences en % : '+Object.entries(T.sk).filter(([k])=>SKILLS[k]).map(([k,v])=>SKILLS[k]+' '+v).join(', ')+')':'A2 selon lui (test pas encore refait)'}.
+${me.about?'Ce qu’il dit de lui : '+clip(me.about,400)+'\n':''}Unité en cours : ${i+1}/16 « ${UNITS[i].t} ». Unités terminées : ${unitsDone()}. Série : ${streak()} jours.
+Mots qu'il rate souvent : ${weak.join(', ')||'aucun pour l’instant'}.
+Ses derniers cours avec son prof Preply : ${allPL().slice(0,3).map(x=>`« ${x.title} » (${fdate(x.date)}) : ${x.words.slice(0,15).map(w=>w.en).join(', ')}${x.tips.length?' ; règles vues : '+x.tips.join(' '):''}`).join(' | ')||'aucun enregistré'}. Appuie-toi sur ces cours : réutilise leurs mots et leurs règles.`}
+function validWords(arr){const seen=new Set(cardList().map(c=>norm(c.en)));const out=[];
+ (Array.isArray(arr)?arr:[]).forEach(x=>{if(!x||typeof x!=='object')return;const en=clip(x.en,60),fr=clip(x.fr,80);if(!en||!fr||seen.has(norm(en)))return;seen.add(norm(en));out.push({en,fr,ex:clip(x.ex,140),exfr:clip(x.exfr,160)})});return out.slice(0,20)}
+function validDlg(d){if(!d||!Array.isArray(d.l)||!Array.isArray(d.q))return null;
+ const l=d.l.filter(x=>Array.isArray(x)&&x.length>=2).slice(0,8).map(x=>[clip(x[0],20)==='You'?'You':clip(x[0],20)||'Boss',clip(x[1],160)]).filter(x=>x[1]);
+ const q=d.q.filter(x=>Array.isArray(x)&&x.length>=4).slice(0,3).map(x=>x.slice(0,4).map(y=>clip(y,120))).filter(x=>x.every(Boolean));
+ return l.length>=3&&q.length?{l,q}:null}
+function localPack(){const known=new Set(cardList().map(c=>c.en));const ws=ALLW.filter(w=>w.u>=curUnit()&&!known.has(w.en)).slice(0,12).map(w=>({en:w.en,fr:w.fr,ex:'',exfr:''}));
+ return{id:'pack_'+wkKey(),k:'pack',wk:wkKey(),words:ws,dlg:null,by:'local'}}
+async function makePack(btn){const msg=$('#coachMsg');if(btn)btn.disabled=true;if(msg)msg.textContent='Le coach prépare ton pack de la semaine…';
+ let P=null;
+ if(SAMPLE){try{const r=await SAMPLE.json(`Tu es un coach d'anglais exigeant mais bienveillant. ${profile()}
+Prépare son pack de la semaine du ${wkKey()} :
+1. "words" : 20 mots ou expressions courtes en anglais australien, de niveau A2 à B1, très utiles pour son travail et sa vie à Perth, liés à son unité en cours et à la suivante (« ${UNITS[Math.min(curUnit()+1,15)].t} »). Évite les mots qu'il connaît déjà : ${cardList().map(c=>c.en).slice(0,250).join(', ')}. Inclus 3 ou 4 expressions familières australiennes courantes au travail, et 4 à 6 mots qui prolongent ses derniers cours Preply. Pour chacun : "en", "fr" (traduction courte), "ex" (phrase d'exemple simple en anglais, 12 mots max), "exfr" (sa traduction).
+2. "dlg" : un court dialogue au travail ou dans la vie à Perth (4 à 6 répliques), qui réutilise plusieurs mots du pack. "l" : liste de [personnage, réplique] ; le personnage de l'élève s'appelle exactement "You". "q" : 3 questions de compréhension en français, chacune [question, bonne réponse, mauvaise réponse, mauvaise réponse].
+Réponds uniquement en JSON : {"words":[...],"dlg":{"l":[...],"q":[...]}}`,{modelTier:'default'});
+  const words=validWords(r&&r.words);if(words.length>=8)P={id:'pack_'+wkKey(),k:'pack',wk:wkKey(),words,dlg:validDlg(r&&r.dlg),by:'ia'}}
+ catch(err){if(err&&err.code==='not_granted')SAMPLE=null}}
+ if(!P){P=localPack();if(msg)msg.textContent=SAMPLE?"Le coach n'a pas répondu, voici un pack de secours tiré de ton programme.":'Coach IA indisponible ici : pack tiré de ton programme.'}
+ packs[P.id]=P;putDoc(P);render()}
+function packLesson(part){const P=thisPack();if(!P)return;const ws=P.words.slice(part*10,part*10+10).map(w=>({...w,u:'pack'}));if(!ws.length)return;
+ const q=[];ws.forEach((w,i)=>{q.push({t:'intro',w});q.push(i%2?{t:'listen',w}:{t:'en2fr',w})});
+ q.push({t:'pairs',ws:pick(ws,5)});shuffle(ws).slice(0,6).forEach((w,i)=>q.push(i%2===0&&w.en.length<=24?{t:'spell',w}:{t:'fr2en',w}));
+ open({kind:'pack',part,ws,hearts:3,q})}
+function startWeekly(){const P=thisPack(),wk=wkKey();const pool=[];
+ if(P)P.words.forEach(w=>pool.push({...w,u:'pack'}));
+ const cu=curUnit();UNITS[cu].w.forEach(p=>pool.push(wo(p,cu)));allPL().filter(x=>daysTo(x.date)>=-10).forEach(x=>x.words.forEach(w=>pool.push({en:w.en,fr:w.fr,u:'preply'})));if(cu>0)UNITS[cu-1].w.forEach(p=>pool.push(wo(p,cu-1)));
+ const weak=cardList().filter(c=>c.box<=1).slice(0,6).map(c=>({en:c.en,fr:c.fr,u:typeof c.u==='number'?c.u:'pack'}));
+ const ws=uniq(pick(pool,10).concat(weak).map(w=>JSON.stringify(w))).map(s=>JSON.parse(s)).slice(0,14);
+ const types=['listen','en2fr','dictee','fr2en','listen','spell'];const q=[];
+ const d=P&&P.dlg||UNITS[cu].d;q.push({t:'dlg',d});d.q.forEach(x=>q.push({t:'dq',d,x,o:shuffle(x.slice(1))}));
+ pick(P?P.words.filter(w=>w.ex&&w.exfr).map(w=>({en:w.ex,fr:w.exfr,u:'pack'})):UNITS[cu].s.map(p=>wo(p,cu)),2).forEach(w=>q.push({t:'write',w}));
+ ws.slice(0,12).forEach((w,i)=>{let t=types[i%types.length];if((t==='spell'||t==='dictee')&&w.en.length>24)t='listen';q.push({t,w})});
+ open({kind:'weekly',wk,miss:[],q})}
+async function coachFeedback(r){const box=$('#coachFb');if(!SAMPLE){if(box)box.textContent=localTip(r);return localTip(r)}
+ if(box)box.textContent='Le coach analyse ta semaine…';
+ const wkXP=[...Array(7)].reduce((a,_,k)=>a+(me.days[iso(addD(monday(today()),k))]||0),0);
+ try{const res=await SAMPLE(`Tu es le coach d'anglais de cet élève. ${profile()}
+Il vient de faire son test de la semaine : ${r.good}/${r.total} (${r.pct} %). XP gagnés cette semaine : ${wkXP}. Unités prévues à ce stade : ${expected()}, faites : ${unitsDone()}.
+Erreurs : ${r.miss.join(' ; ')||'aucune'}.
+Écris-lui un message en français, en le tutoyant, 70 mots maximum : un constat honnête et encourageant, puis 3 conseils très concrets pour la semaine prochaine (avec 1 ou 2 mots anglais à retenir). Pas de titre, pas de markdown, pas d'émoji.`,{modelTier:'default',onText:({text})=>{if(box)box.textContent=text}});
+  return clip(res.text,900)}
+ catch(err){if(err&&err.code==='not_granted')SAMPLE=null;const t=localTip(r);if(box)box.textContent=t;return t}}
+function localTip(r){return r.pct>=80?`Très bonne semaine ! Continue au même rythme et passe un peu plus de temps dans l'onglet Parler.`:r.pct>=50?`Pas mal. Revois les mots ratés dans Réviser et fais l'écoute express deux fois cette semaine.`:`Semaine difficile, c'est normal. Fais tes révisions chaque jour, même 3 minutes : c'est ce qui fait la différence.`}
+async function askCoach(){const ta=$('#askIn'),out=$('#askOut'),b=$('#askBtn');const q=clip(ta.value,600);if(!q)return;
+ if(!SAMPLE){out.textContent="Le coach IA n'est pas disponible ici. "+NOAI();return}
+ b.disabled=true;out.textContent='Le coach réfléchit…';
+ try{await SAMPLE(`Tu es le coach d'anglais de cet élève. ${profile()}
+Il te demande : """${q}"""
+Réponds en français, en le tutoyant, de façon courte et pratique (120 mots maximum). Donne les phrases en anglais australien naturel, avec leur traduction. Si c'est une phrase à corriger, donne la version corrigée et explique l'erreur en une ligne. Pas de markdown, pas d'émoji.`,{modelTier:'default',onText:({text})=>{out.textContent=text}})}
+ catch(err){out.textContent=err&&err.code==='rate_limited'?'Le coach est très sollicité, réessaie dans une minute.':"Le coach n'a pas pu répondre. Réessaie plus tard.";if(err&&err.code==='not_granted')SAMPLE=null}
+ b.disabled=false}
+function coachCard(){const P=thisPack(),W=thisWT(),dow=today().getDay();
+ const learned=P?P.words.filter(w=>cards[cid(w.en)]).length:0;
+ const last=Object.values(wts).sort((a,b)=>a.wk<b.wk?1:-1)[0];
+ return `<div class="card coach"><div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--sea)"/><circle cx="20" cy="17" r="7" fill="#ff8a3d"/><path d="M8 33c3-6 8-8 12-8s9 2 12 8" fill="var(--onsea)" opacity=".85"/></svg><div><h3 style="margin:0">Ton coach</h3><p class="mut" style="margin:0">${SAMPLE?'Propulsé par Claude':'Mode hors IA'}</p></div></div>
+ <p class="lbl">Pack de la semaine</p>${P?`<p style="margin-bottom:8px">${P.words.length} mots nouveaux · ${learned} appris${P.by==='ia'?' · choisis par le coach':''}</p><div class="row">${[0,1].filter(k=>P.words.length>k*10).map(k=>`<button type="button" class="btn ${learned<(k+1)*10&&learned>=k*10?'pri':''}" data-go="pack${k}">Apprendre partie ${k+1}</button>`).join('')}<button type="button" class="btn sm" data-go="packlist">Voir la liste</button></div>`
+  :`<p class="mut">Le coach choisit 20 mots pour toi, selon ton unité, tes jobs et tes erreurs.</p><button type="button" class="big" style="text-align:center" data-go="makepack">Préparer mon pack</button>`}
+ <p class="mut" id="coachMsg" style="margin-top:6px"></p>
+ <p class="lbl">Test de la semaine</p>${W?`<p>Fait : <b>${W.good}/${W.total}</b> (${W.pct} %). <button type="button" class="btn sm" data-go="weekly">Le refaire</button></p>`:`<p class="mut">${dow===0?"C'est dimanche : le bon jour pour ton test !":'Conseillé le dimanche. 15 questions, 5 minutes.'}</p><button type="button" class="btn ${dow===0||dow===6?'pri':''}" data-go="weekly">Faire le test de la semaine</button>`}
+ ${last&&last.note?`<p class="lbl">Message du coach</p><div class="tip" style="padding:14px"><p style="margin:0;white-space:pre-line">${esc(last.note)}</p></div>`:''}
+ <p class="lbl">Demande au coach</p><div class="seg" style="margin-bottom:8px">${["Comment on dit « … » ?","Corrige ma phrase : …","Prépare-moi à un entretien en entrepôt"].map(s=>`<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ <textarea class="txt" id="askIn" placeholder="Pose ta question en français ou en anglais"></textarea><p style="margin-top:8px"><button type="button" class="btn pri" id="askBtn" data-go="ask">Demander</button></p><p id="askOut" style="white-space:pre-line"></p></div>`}
+function packListView(){const P=thisPack();if(!P)return;open({kind:'list',q:[{t:'plist',P}]})}
+
+// ---------- Quêtes du jour et protège-série (inspiré de Duolingo) ----------
+const QUESTS=[['xp','Gagne 30 XP',30],['lessons','Termine 2 leçons',2],['reviewed','Révise 10 mots',10],['spoke','Dis 6 phrases à voix haute',6],['drill','Fais une écoute express',1],['perfect','Fais une leçon sans faute',1],['lessons','Termine 1 leçon',1],['spoke','Dis 3 phrases à voix haute',3]];
+function qs(){const d=iso(today());if(!me.qd||me.qd.d!==d)me.qd={d,lessons:0,reviewed:0,spoke:0,drill:0,perfect:0,chest:false};return me.qd}
+function todayQuests(){const n=Math.floor(today()/864e5);const a=QUESTS[0],b=QUESTS[1+n%3],c=QUESTS[4+n%4];return [a,b,c].map(([k,t,goal])=>({k,t,goal,v:k==='xp'?todayXP():qs()[k]||0}))}
+function bump(k,n=1){qs()[k]=(qs()[k]||0)+n}
+function checkChest(){const Q=todayQuests();const q=qs();if(!q.chest&&Q.every(x=>x.v>=x.goal)){q.chest=true;me.freeze=Math.min(2,(me.freeze||0)+1);me.xp+=10;const d=iso(today());me.days[d]=(me.days[d]||0)+10;return true}return false}
+function applyFreeze(){me.frozen=me.frozen||[];const y=iso(addD(today(),-1)),y2=iso(addD(today(),-2));
+ if(!me.days[y]&&!me.frozen.includes(y)&&(me.days[y2]||me.frozen.includes(y2))&&(me.freeze||0)>0){me.freeze--;me.frozen.push(y);me.frozen=me.frozen.slice(-30);return true}return false}
+function questCard(){const Q=todayQuests(),q=qs();return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Quêtes du jour</h3><span class="chip" title="Protège-série : sauve ta série si tu rates un jour">${ic('fire',1)} ${me.freeze||0} protège-série</span></div>
+ ${Q.map(x=>`<div style="margin-top:12px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${esc(x.t)}</span><span class="mut" style="white-space:nowrap">${Math.min(x.v,x.goal)}/${x.goal}</span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,x.v/x.goal*100)}%;${x.v>=x.goal?'background:var(--ok)':''}"></i></div></div>`).join('')}
+ <p class="mut" style="margin:12px 0 0">${q.chest?'Coffre ouvert : +10 XP et un protège-série gagnés aujourd’hui.':'Finis les 3 quêtes pour ouvrir le coffre : +10 XP et un protège-série (2 max).'}</p></div>`}
+
+// ---------- Explique mon erreur ----------
+async function explain(){const box=$('#why');if(!box||!S||!S.lastWrong)return;if(!SAMPLE){box.textContent="Le coach IA n'est pas disponible ici.";return}
+ const w=S.lastWrong;box.textContent='Le coach regarde ton erreur…';
+ try{await SAMPLE(`Tu es un prof d'anglais pour un francophone de niveau A2. Exercice : ${w.what}. Bonne réponse : "${w.right}". Sa réponse : "${w.given||'(aucune)'}". Explique en français, en le tutoyant, en 2 phrases maximum, pourquoi c'est faux et une astuce pour s'en souvenir. Pas de markdown.`,{modelTier:'quick',onText:({text})=>{box.textContent=text}})}
+ catch(err){box.textContent="Le coach n'a pas pu répondre.";if(err&&err.code==='not_granted')SAMPLE=null}}
+
+// ---------- Conversation avec l'IA (inspiré de Duolingo Max et Babbel) ----------
+const SCEN=[['interview',"Entretien d'embauche","Tu es le responsable d'un entrepôt à Perth. Tu fais passer un court entretien d'embauche pour un poste de manutentionnaire occasionnel."],
+ ['site','Premier jour sur le chantier',"Tu es le chef d'équipe sur un chantier à Perth. C'est le premier jour du nouvel employé : tu lui donnes les consignes de sécurité et ses premières tâches."],
+ ['room','Visiter une chambre',"Tu loues une chambre dans une colocation à Perth. Le visiteur vient voir la chambre et pose des questions."],
+ ['bank','Ouvrir un compte en banque',"Tu es employé dans une banque à Perth. Le client veut récupérer sa carte et a des questions."],
+ ['delivery','Livraison : client absent',"Tu es un voisin. Le livreur sonne chez toi car ton voisin est absent."],
+ ['mate','Pause avec un collègue',"Tu es un collègue australien sympa pendant la pause (smoko). Tu poses des questions sur le week-end, la France, le sport."]];
+function startChat(i){const s=SCEN[i];open({kind:'chat',sc:s,msgs:[],turns:0,q:[{t:'chat'}]});aiTurn()}
+function chatBody(){return `<p class="lbl">${esc(S.sc[1])}</p><div class="dlg" id="chatLog">${S.msgs.map((m,k)=>m.who==='ai'?`<div class="ln"><b>${esc(S.sc[0]==='mate'?'Colleague':'Them')}</b><span>${esc(m.text)}</span>${m.fr&&S.showFr?`<span class="mut" style="display:block;font-size:14px;margin-top:4px">${esc(m.fr)}</span>`:''}</div>`:`<div class="ln me"><b>Toi</b><span>${esc(m.text)}</span></div>${m.fix?`<div class="mut" style="justify-self:end;max-width:88%;font-size:14px">Correction : ${esc(m.fix)}</div>`:''}`).join('')}${S.wait?'<p class="mut">…</p>':''}</div>
+ <div class="row" style="margin:12px 0"><button type="button" class="btn sm" data-chatsay>${ic('spk')} Réécouter</button><button type="button" class="btn sm" data-chatfr>${S.showFr?'Masquer':'Voir'} la traduction</button></div>
+ ${DICT?micUI():''}<textarea class="txt" id="chatIn" style="min-height:70px" placeholder="Réponds en anglais (même simple)">${esc(S.typed||'')}</textarea>`}
+async function aiTurn(){if(!S||S.kind!=='chat')return;if(!SAMPLE){S.msgs.push({who:'ai',text:"The AI coach isn't available here. Open the app on claude.ai to practise conversations.",fr:"Le coach IA n'est pas disponible ici."});return draw()}
+ S.wait=true;draw();const tr=S.msgs.map(m=>(m.who==='ai'?'TOI : ':'ÉLÈVE : ')+m.text).join('\n');const S0=S;
+ try{const r=await SAMPLE.json(`Jeu de rôle pour apprendre l'anglais. ${S.sc[2]} Tu parles un anglais australien naturel mais simple (niveau A2-B1), 1 ou 2 phrases courtes par réplique, et tu termines souvent par une question pour faire parler l'élève. L'élève est francophone, s'appelle ${me.name||'Alex'}, il est en PVT à Perth.
+Conversation jusqu'ici :
+${tr||'(début : c’est à toi de commencer)'}
+${S.turns>=6?'C’est la fin : conclus la scène poliment en une phrase.':''}
+Réponds en JSON : {"reply": ta réplique en anglais, "fr": sa traduction en français, "fix": si la DERNIÈRE réplique de l'élève contient une erreur, la version correcte en anglais suivie d'une explication très courte en français ; sinon ""}`,{modelTier:'quick',cache:false});
+  if(S!==S0)return;S.wait=false;const last=S.msgs[S.msgs.length-1];if(last&&last.who==='me'&&r&&r.fix)last.fix=clip(r.fix,240);
+  const text=clip(r&&r.reply,300)||'Sorry, can you say that again?';S.msgs.push({who:'ai',text,fr:clip(r&&r.fr,300)});draw();say(text)}
+ catch(err){if(S!==S0)return;S.wait=false;S.msgs.push({who:'ai',text:'Sorry mate, I lost you there. Can you say that again?',fr:"(Le coach n'a pas répondu, réessaie.)"});if(err&&err.code==='not_granted')SAMPLE=null;draw()}
+ const l=$('#chatLog');if(l)l.lastElementChild&&l.lastElementChild.scrollIntoView({block:'nearest'})}
+function chatSend(){const t=$('#chatIn');const v=clip((t&&t.value)||S.heard||'',400);if(!v||S.wait)return;S.msgs.push({who:'me',text:v});S.turns++;S.spoke++;S.typed='';S.heard='';draw();aiTurn()}
+
+
+// ---------- Construire de vraies phrases (corrigées par l'IA) ----------
+function writeBody(e){const w=e.w,first=w.en.split(' ').slice(0,2).join(' ');return `<p class="lbl">Construis la phrase en anglais</p><p class="q">${esc(w.fr)}</p>${S.hint&&!S.st?`<p class="mut">Indice : commence par « ${esc(first)} … »</p>`:''}<textarea class="txt" id="tin" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris ta phrase, à ta façon" ${S.st||S.checking?'disabled':''}>${esc(S.typed||'')}</textarea>
+ <div class="row" style="margin-top:10px">${S.st?'':`<button type="button" class="btn sm" data-hint2>Indice</button>`}${S.st?`${sayBtn(S.answer)}<span class="mut">Écoute la bonne phrase</span>`:''}</div>${DICT&&!S.st?micUI():''}${S.checking?'<p class="mut">Le prof corrige ta phrase…</p>':''}`}
+async function writeCheck(){const e=cur(),inp=$('#tin');const val=clip(inp?inp.value:S.typed,300);S.typed=val;if(!val||S.checking)return;
+ const loc=typed(val,e.w.en),ov=overlap(e.w.en,val);
+ if(!SAMPLE){const st=loc!=='ko'?loc:ov>=.85?'almost':'ko';S.explain=st==='ok'?'':`Une façon correcte de le dire : « ${e.w.en} ».`;return judge(st,e.w.en,val)}
+ S.checking=true;draw();const S0=S;
+ try{const r=await SAMPLE.json(`Tu es un prof d'anglais bienveillant pour un francophone de niveau A2 qui part travailler en Australie.
+Il devait exprimer en anglais : « ${e.w.fr} ». Exemple de bonne réponse : "${e.w.en}".
+Sa phrase : "${val}"
+Évalue SA phrase (une autre formulation correcte et naturelle est acceptée, la majuscule et la ponctuation ne comptent pas).
+Réponds en JSON : {"verdict": "ok" si correct et naturel, "almost" si une petite faute (orthographe, article, préposition), "ko" sinon ; "corrected": sa phrase corrigée en anglais (ou la meilleure version proche de la sienne) ; "explain": en français, en le tutoyant, 1 ou 2 phrases courtes qui expliquent la faute et la règle ; vide si "ok"}`,{modelTier:'quick',cache:false});
+  if(S!==S0)return;S.checking=false;const v=['ok','almost','ko'].includes(r&&r.verdict)?r.verdict:loc;S.explain=clip(r&&r.explain,400);S.aiChecked=true;judge(v,clip(r&&r.corrected,300)||e.w.en,val)}
+ catch(err){if(S!==S0)return;S.checking=false;if(err&&err.code==='not_granted')SAMPLE=null;const st=loc!=='ko'?loc:ov>=.85?'almost':'ko';S.explain=st==='ok'?'':`Une façon correcte de le dire : « ${e.w.en} ».`;judge(st,e.w.en,val)}}
+
+// ---------- Carnet d'erreurs et exercices adaptés ----------
+function logErr(w,bad){if(!w||!w.en||w.u==='x')return;me.errs=me.errs||{};const k=cid(w.en),o=me.errs[k];
+ if(bad){me.errs[k]={en:w.en,fr:w.fr,u:w.u,n:Math.min(5,(o?o.n:0)+1),d:iso(today())};const keys=Object.keys(me.errs);if(keys.length>80){keys.sort((a,b)=>me.errs[a].n-me.errs[b].n||(me.errs[a].d<me.errs[b].d?-1:1));delete me.errs[keys[0]]}}
+ else if(o){o.n--;if(o.n<=0)delete me.errs[k]}}
+const errList=()=>Object.values(me.errs||{}).sort((a,b)=>b.n-a.n||(a.d<b.d?1:-1));
+function errItem(x){const w={en:x.en,fr:x.fr,u:x.u};const sent=isSent(w);const r=Math.random();
+ return{t:sent?(r<.6?'write':'order'):(r<.4?'spell':r<.7?'fr2en':'listen'),w,err:1}}
+function startTarget(){const L=errList().slice(0,10);if(!L.length)return;open({kind:'drill',title:'Entraînement ciblé',q:shuffle(L.map(errItem))})}
+function writePool(){const c=curUnit();const P=thisPack();const a=[];UNITS.slice(0,c+1).forEach((U,i)=>{U.s.forEach(p=>a.push(wo(p,i)));U.g.e.forEach(p=>a.push(wo(p,i)))});
+ if(P)P.words.filter(w=>w.ex&&w.exfr).forEach(w=>a.push({en:w.ex,fr:w.exfr,u:'pack'}));return a}
+function startAtelier(){open({kind:'drill',title:'Atelier phrases',q:pick(writePool(),6).map(w=>({t:'write',w}))})}
+
+
+// ---------- Mes cours Preply ----------
+let plessons={},sharedP={};
+const allPL=()=>Object.values({...sharedP,...plessons}).filter(x=>x&&Array.isArray(x.words)).sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
+const pairOk=x=>Array.isArray(x)?{en:clip(x[0],120),fr:clip(x[1],160)}:x&&typeof x==='object'?{en:clip(x.en,120),fr:clip(x.fr,160)}:null;
+function cleanPL(o){const words=(Array.isArray(o.words)?o.words:[]).map(pairOk).filter(x=>x&&x.en&&x.fr).slice(0,40);const sentences=(Array.isArray(o.sentences)?o.sentences:[]).map(pairOk).filter(x=>x&&x.en&&x.fr).slice(0,20);
+ return{title:clip(o.title,80)||'Cours Preply',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:iso(today()),words,sentences,tips:(Array.isArray(o.tips)?o.tips:[]).map(t=>clip(t,240)).filter(Boolean).slice(0,6)}}
+async function addCourse(){const ta=$('#pnotes'),msg=$('#pmsg'),b=$('#pbtn');const raw=clip(ta.value,6000);if(!raw)return;b.disabled=true;
+ let L=null;
+ if(SAMPLE){msg.textContent='Le prof transforme tes notes en leçon…';try{const r=await SAMPLE.json(`Voici les notes d'un cours d'anglais (Preply) d'un élève francophone de niveau A2 qui part travailler en Australie :
+"""${raw}"""
+Transforme-les en leçon. JSON : {"title": titre court en français, "words": [{"en","fr"}] les mots et expressions du cours (corrige l'orthographe si besoin, ajoute la traduction si elle manque, 40 max), "sentences": [{"en","fr"}] 4 à 8 phrases utiles du cours ou construites avec ses mots, simples et naturelles, "tips": 1 à 3 règles ou points de grammaire du cours expliqués en une phrase en français}`,{modelTier:'default'});L=cleanPL(r||{})}
+  catch(err){if(err&&err.code==='not_granted')SAMPLE=null}}
+ if(!L||!L.words.length){const words=raw.split('\n').map(l=>l.split(/\s*[=:]\s*|\s+-\s+/)).filter(m=>m.length>=2&&m[0].trim()&&m[1].trim()).map(m=>[m[0].trim(),m.slice(1).join(' = ').trim()]);L=cleanPL({words,title:'Cours du '+fdate(iso(today()))})}
+ b.disabled=false;if(!L.words.length){msg.textContent="Je n'ai pas trouvé de mots. Écris par exemple : to look for = chercher";return}
+ L.id='pl_'+Date.now().toString(36);L.k='plesson';plessons[L.id]=L;putDoc(L);ta.value='';msg.textContent='';render()}
+function startPL(id){const L=allPL().find(x=>x.id===id);if(!L)return;const ws=L.words.map(w=>({...w,u:'preply'})),ss=L.sentences.map(w=>({...w,u:'preply'}));const q=[];
+ if(L.tips.length)q.push({t:'tip',g:{t:L.title,x:L.tips.join(' '),e:ss.slice(0,3).map(s=>[s.en,s.fr])}});
+ const nw=ws.filter(w=>!cards[cid(w.en)]).slice(0,10),old=ws.filter(w=>cards[cid(w.en)]);
+ nw.forEach((w,i)=>{q.push({t:'intro',w});q.push(i%2?{t:'listen',w}:{t:'en2fr',w})});
+ if(ws.length>=4)q.push({t:'pairs',ws:pick(ws,Math.min(5,ws.length))});
+ shuffle(ws).slice(0,6).forEach((w,i)=>q.push(i%2===0&&w.en.length<=24?{t:'spell',w}:{t:'fr2en',w}));
+ pick(old,3).forEach(w=>q.push({t:'listen',w}));
+ ss.slice(0,4).forEach((w,i)=>q.push(i%2?{t:'write',w}:{t:'order',w}));if(ss[0])q.push({t:'speak',w:ss[0]});
+ open({kind:'pl',course:L,hearts:null,q})}
+function preplyCard(){const L=allPL();return `<div class="card"><h3>Mes cours Preply</h3><p class="mut">Après chaque cours, colle tes notes ici (mots, phrases, ce que ton prof a corrigé). ${SAMPLE?"Le prof IA en fait une leçon avec tes mots, des phrases à construire et des exercices.":"Écris un mot par ligne : anglais = français."} Tu peux aussi m'envoyer tes notes ou une photo dans notre discussion, je les ajoute.</p>
+ <textarea class="txt" id="pnotes" placeholder="to look for = chercher&#10;I've been working here for two years&#10;Mon prof m'a corrigé : « I am agree » → « I agree »"></textarea><p style="margin-top:10px"><button type="button" class="btn pri" id="pbtn" data-go="course">Créer la leçon</button> <span class="mut" id="pmsg"></span></p>
+ ${L.length?`<div style="display:grid;gap:8px;margin-top:8px">${L.map(x=>{const n=x.words.filter(w=>cards[cid(w.en)]).length;return `<div class="tile row" style="justify-content:space-between;flex-wrap:nowrap"><span><b style="font-size:16px;display:inline">${esc(x.title)}</b><br><span class="mut">${fdate(x.date)} · ${x.words.length} mots · ${n} appris</span></span><button type="button" class="btn ${n<x.words.length?'pri':''} sm" data-course="${esc(x.id)}">${n?'Revoir':'Apprendre'}</button></div>`}).join('')}</div>`:''}</div>`}
+
+
+// ---------- Cours du jour avec le prof IA (oral, structuré) ----------
+let cours={};
+const STEPS=['Échauffement','La notion du jour','Vocabulaire','Pratique','Mini-test','Bilan'];
+const lastCours=()=>Object.values(cours).sort((a,b)=>a.id<b.id?1:-1)[0];
+const coursToday=()=>Object.values(cours).some(c=>c.date===iso(today()));
+function nextCoursUnit(){const done=Object.values(cours).filter(c=>(c.score||0)>=6).map(c=>c.unit);const c=curUnit();for(let i=(me.autoSkip||[]).length;i<=c;i++)if(!done.includes(i))return i;return c}
+function sayFr(t,then){if(!me.voice&&me.voice!==undefined){then&&then();return}
+ if(hasSS()){try{const vs=speechSynthesis.getVoices();const fv=vs.find(v=>/^fr/i.test(v.lang));const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(fv)u.voice=fv;u.rate=1;if(then)u.onend=()=>then();speechSynthesis.speak(u);return}catch(e){}}
+ if(TTS){TTS.speak(t,{language:'fr'}).then(()=>then&&then()).catch(()=>{});return}then&&then()}
+function profSpeak(m){hush();if(me.voice===false){return}const en=m.en;
+ if(hasSS()&&(VOICE||!TTS)){sayFr(m.fr);if(en){try{const u=new SpeechSynthesisUtterance(nm(en));u.lang=VOICE?VOICE.lang:'en-AU';if(VOICE)u.voice=VOICE;u.rate=rate();speechSynthesis.speak(u)}catch(e){}}return}
+ if(TTS){const lines=[{text:m.fr,language:'fr'}];if(en)lines.push({text:nm(en),language:'en'});TTS.speak(lines).catch(()=>{})}}
+function startCours(){if(!SAMPLE){return open({kind:'info',q:[{t:'info',h:'Cours avec le prof',x:'Le prof IA a besoin de Claude. '+NOAI()}]})}
+ const u=nextCoursUnit();if(me.voice===undefined)me.voice=true;open({kind:'cours',unit:u,step:1,log:[],cur:null,q:[{t:'cours'}]});profTurn()}
+function coursPlan(u){const U=UNITS[u];const L=lastCours();
+ return `Cours du jour : unité ${u+1} « ${U.t} ».
+Mots de l'unité : ${U.w.map(p=>p[0]+' = '+p[1]).join(' ; ')}.
+Phrases modèles : ${U.s.map(p=>p[0]).join(' / ')}.
+Notion de grammaire : ${U.g.t}. ${U.g.x}
+Ses erreurs récentes : ${errList().slice(0,8).map(x=>x.en).join(', ')||'aucune'}.
+${L?`Dernier cours (${fdate(L.date)}) : note ${L.score}/10, devoirs donnés : ${(L.homework||[]).join(' ; ')}.`:"C'est son premier cours avec toi."}`}
+async function profTurn(){if(!S||S.kind!=='cours')return;S.wait=true;draw();const S0=S;
+ const hist=S.log.map(m=>m.who==='prof'?`PROF : ${m.fr}${m.en?' [anglais : '+m.en+']':''}${m.task&&m.task!=='none'?' [consigne : '+m.task+']':''}`:`ÉLÈVE : ${m.text}`).join('\n');
+ const prompt=`Tu es le professeur d'anglais particulier de cet élève. Tu fais un cours individuel de 15 minutes, à l'oral : il t'entend et te répond au micro ou par écrit. ${profile()}
+${coursPlan(S.unit)}
+Le cours suit OBLIGATOIREMENT ces 6 étapes, dans l'ordre, sans en sauter :
+1. Échauffement : salue-le par son prénom, puis 2 questions courtes sur ses erreurs récentes ou son dernier cours.
+2. La notion du jour : explique la règle de grammaire de l'unité très simplement, avec 2 exemples liés à son futur travail, puis vérifie qu'il a compris avec une question.
+3. Vocabulaire : fais-lui répéter 4 ou 5 expressions de l'unité, une à la fois (donne le sens en français).
+4. Pratique : 4 exercices où il PRODUIT lui-même des phrases (traduire une phrase, répondre à une question, réagir à une situation de travail à Perth). Monte la difficulté s'il réussit, simplifie s'il bloque.
+5. Mini-test : 5 questions rapides, une à la fois, sans aide. Compte ses bonnes réponses.
+6. Bilan : sa note sur 10, ce qu'il a bien fait, ce qu'il doit retravailler, et ses devoirs pour demain (quoi apprendre et quoi faire dans l'app : révisions, leçon de l'unité, atelier phrases, écoute express).
+Règles :
+- UNE seule consigne par réplique. Tu parles français pour expliquer, anglais pour les exemples et ce qu'il doit dire. 60 mots maximum.
+- Si sa dernière réponse contient une faute, commence par la corriger : la bonne phrase + pourquoi en une courte phrase, puis demande-lui de la redire.
+- S'il écrit « je ne sais pas », donne la réponse, explique, et passe à une question plus facile.
+- Sois chaleureux, encourageant et précis, comme un vrai prof.
+Déroulé du cours jusqu'ici :
+${hist||'(le cours commence, à toi)'}
+Réponds uniquement en JSON : {"step": numéro de l'étape en cours (1 à 6), "fr": ce que tu dis en français (avec les mots anglais entre guillemets si besoin), "en": la phrase anglaise qu'il doit écouter ou répéter, ou "", "task": "repeat" (il répète "en"), "answer" (il répond librement), "choose" (il choisit), ou "none", "options": 3 réponses en anglais si "choose", sinon [], "correct": true, false ou null selon sa DERNIÈRE réponse, "done": true seulement quand le bilan de l'étape 6 est donné, "score": sa note sur 10 si done, "homework": 2 à 4 devoirs courts si done, "words": les expressions travaillées [{"en","fr"}] si done}`;
+ try{const r=await SAMPLE.json(prompt,{modelTier:'default',cache:false});if(S!==S0)return;S.wait=false;
+  const m={who:'prof',fr:clip(r&&r.fr,700)||'On continue !',en:clip(r&&r.en,240),task:['repeat','answer','choose','none'].includes(r&&r.task)?r.task:'answer',options:Array.isArray(r&&r.options)?r.options.map(o=>clip(o,120)).filter(Boolean).slice(0,4):[]};
+  const st=parseInt(r&&r.step,10);if(st>=1&&st<=6)S.step=Math.max(S.step,st);
+  const last=S.log[S.log.length-1];if(last&&last.who==='me'&&typeof(r&&r.correct)==='boolean'){last.ok=r.correct;beep(r.correct);if(r.correct)S.good++;else S.bad++}
+  if(r&&r.done){S.step=6;S.result={score:Math.max(0,Math.min(10,Math.round(+r.score||0))),homework:(Array.isArray(r.homework)?r.homework:[]).map(h=>clip(h,200)).filter(Boolean).slice(0,4),words:validWords(r.words).slice(0,10)};m.task='none'}
+  S.log.push(m);S.cur=m;draw();profSpeak(m)}
+ catch(err){if(S!==S0)return;S.wait=false;if(err&&err.code==='not_granted')SAMPLE=null;S.err=err&&err.code==='rate_limited'?'Le prof est très demandé, réessaie dans une minute.':"Le prof n'a pas répondu.";draw()}
+ const l=$('#chatLog');if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:'nearest'})}
+function coursBody(){const showFr=true;return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><p class="lbl" style="margin:0">Unité ${S.unit+1} · ${esc(UNITS[S.unit].t)}</p><button type="button" class="btn sm" data-voice>${me.voice===false?'Voix du prof : non':'Voix du prof : oui'}</button></div>
+ <div class="dots" style="margin-bottom:12px">${STEPS.map((t,i)=>`<button type="button" class="${i+1<S.step?'ok':i+1===S.step?'nx':''}" disabled>${i+1}. ${esc(t)}</button>`).join('')}</div>
+ <div class="dlg" id="chatLog">${S.log.map(m=>m.who==='prof'?`<div class="ln"><b>Ton prof</b><span>${esc(nm(m.fr))}</span>${m.en?`<span style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700">${sayBtn(m.en)}${esc(nm(m.en))}</span>`:''}</div>`:`<div class="ln me" style="${m.ok===false?'background:var(--ko)':m.ok===true?'background:var(--ok)':''}"><b>Toi</b><span>${esc(m.text)}</span></div>`).join('')}${S.wait?'<p class="mut">Ton prof réfléchit…</p>':''}${S.err?`<p class="mut">${esc(S.err)} <button type="button" class="btn sm" data-retryprof>Réessayer</button></p>`:''}</div>
+ ${S.result?`<div class="tip" style="margin-top:14px"><h3>Note du cours : ${S.result.score}/10</h3>${S.result.homework.length?`<p class="lbl">Tes devoirs pour demain</p><ul style="margin:0;padding-left:20px">${S.result.homework.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}</div>`
+ :S.cur&&!S.wait?(S.cur.task==='choose'&&S.cur.options.length?`<div class="opts" style="margin-top:14px">${S.cur.options.map(o=>`<button type="button" class="opt" data-copt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
+  :`<div style="margin-top:14px">${DICT?micUI():`<p class="mut">Réponds par écrit, ou touche le micro du clavier de ton téléphone pour dicter ta réponse.</p>`}<textarea class="txt" id="chatIn" style="min-height:70px;margin-top:8px" placeholder="${S.cur.task==='repeat'?'Répète la phrase':'Ta réponse en anglais'}">${esc(S.typed||'')}</textarea></div>`):''}`}
+function coursSend(txt){const v=clip(txt!=null?txt:(($('#chatIn')||{}).value||S.typed||S.heard||''),400);if(!v||S.wait||S.result)return;S.log.push({who:'me',text:v});S.typed='';S.heard='';S.err='';hush();draw();profTurn()}
+function coursFinish(){const R0=S.result;let xp=0,html;
+ if(R0){const id='cours_'+Date.now().toString(36);const c={id,k:'cours',date:iso(today()),unit:S.unit,score:R0.score,homework:R0.homework,words:R0.words};cours[id]=c;putDoc(c);R0.words.forEach(w=>addCard(w.en,w.fr,S.unit));
+  xp=20+R0.score*2;bump('lessons');bump('spoke',S.log.filter(m=>m.who==='me').length);addXP(xp);saveMe();
+  html=endScreen('Cours terminé !',xp,`<p>Note : ${R0.score}/10. Tes devoirs sont sur l'écran Aujourd'hui.</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ else{const n=S.log.filter(m=>m.who==='me').length;xp=n*2;bump('spoke',n);addXP(xp);saveMe();html=endScreen('Cours interrompu',xp,`<p>Tu pourras reprendre un cours complet quand tu veux.</p>`,`<button type="button" class="big" style="text-align:center" data-close>Continuer</button>`)}
+ if(checkChest()){saveMe();html=html.replace('</h1>','</h1><p class="chip" style="color:var(--sun)">Coffre des quêtes ouvert : +10 XP et un protège-série</p>')}
+ S.done=html;draw()}
+function planCard(){const due=dueCards().length,q=qs(),L=lastCours(),hw=L?L.homework||[]:[],dow=today().getDay(),i=curUnit(),n=prog(i);
+ const items=[];
+ if(due||q.reviewed)items.push([`Révise tes mots (${due} à revoir)`,due===0,'review']);
+ items.push([SAMPLE?'Ton cours avec le prof (15 min)':`Leçon : unité ${i+1} · ${LESSONS[n]||'Bilan'}`,SAMPLE?coursToday():q.lessons>0,SAMPLE?'cours':'continue']);
+ if(SAMPLE)items.push([`Leçon de l'unité ${i+1} : ${LESSONS[n]||'Bilan'}`,q.lessons>(coursToday()?1:0),'continue']);
+ if(errList().length>=3)items.push(['Corrige tes erreurs (entraînement ciblé)',false,'target']);
+ if(dow===0&&!thisWT())items.push(['Test de la semaine',false,'weekly']);
+ return `<div class="card"><h3>Ton plan du jour</h3><p class="mut">Fais-les dans l'ordre. ${q.lessons||q.reviewed?'Bien parti !':'Environ 15 à 20 minutes.'}</p><div style="display:grid;gap:8px">${items.map(([t,ok,go])=>`<button type="button" class="opt" style="display:flex;gap:10px;align-items:center;${ok?'opacity:.6':''}" data-go="${go}"><span style="width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800;${ok?'background:var(--ok);color:#fff':'border:2px solid var(--line)'}">${ok?'✓':''}</span><span>${esc(t)}</span></button>`).join('')}</div>
+ ${hw.length?`<p class="lbl">Devoirs donnés par ton prof (${fdate(L.date)})</p><ul style="margin:0;padding-left:20px">${hw.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}</div>`}
+
+
+// ---------- Version installable (hors Claude) : micro natif, prof IA par clé API, sauvegarde ----------
+const SA=!(window.claude&&window.claude.use);
+const NOAI=()=>SA?'Active-le dans Progrès, carte Prof IA (clé API).':'Ouvre ton app sur claude.ai et accepte l’autorisation quand elle s’affiche.';
+function nativeDict(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let rec=null;const fin=[],par=[],st=[];
+ return{onFinal:f=>fin.push(f),onPartial:f=>par.push(f),onState:f=>st.push(f),
+  start(){return new Promise((res,rej)=>{try{rec=new R();rec.lang='en-AU';rec.interimResults=true;rec.continuous=false;
+   rec.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i],t=r[0].transcript;(r.isFinal?fin:par).forEach(f=>f({text:t}))}};
+   rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')rej({code:'not_granted'})};
+   rec.onend=()=>st.forEach(f=>f({state:'idle'}));rec.start();st.forEach(f=>f({state:'listening'}));res()}catch(e){rej({code:'unavailable'})}})},
+  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+const KEYLS='anglais-perth-cle';
+function apiKey(){try{return localStorage.getItem(KEYLS)||''}catch(e){return ''}}
+function apiSample(){const call=async(input,o={})=>{const key=apiKey();if(!key)throw{code:'not_granted'};
+ const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
+  body:JSON.stringify({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:o.modelTier==='quick'?'low':'medium'},fallbacks:'default',messages})});
+ if(r.status===429||r.status===529)throw{code:'rate_limited'};if(r.status===401||r.status===403)throw{code:'bad_key'};if(!r.ok)throw{code:'error'};
+ const j=await r.json();if(j.stop_reason==='refusal')throw{code:'refused'};const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+ if(o.onText)o.onText({text});return{text,truncated:j.stop_reason==='max_tokens'}};
+ call.json=async(input,o)=>{const r=await call(String(input)+"\n\nRéponds uniquement avec le JSON demandé, sans texte autour.",o);const m=r.text.match(/[\[{][\s\S]*[\]}]/);if(!m)throw{code:'bad_json'};return JSON.parse(m[0])};
+ return call}
+function saBoot(){if(!SA)return;DICT=nativeDict();if(apiKey())SAMPLE=apiSample()}
+async function testKey(){const msg=$('#keyMsg'),inp=$('#keyIn');const k=(inp&&inp.value||'').trim();if(!k){try{localStorage.removeItem(KEYLS)}catch(e){}SAMPLE=null;msg.textContent='Clé supprimée : le prof IA est désactivé.';return}
+ try{localStorage.setItem(KEYLS,k)}catch(e){}SAMPLE=apiSample();msg.textContent='Vérification…';
+ try{await SAMPLE('Réponds seulement : OK',{modelTier:'quick'});msg.textContent='Clé valide : le prof IA est activé sur ce téléphone.';inp.value='';render()}
+ catch(err){msg.textContent=err&&err.code==='bad_key'?'Clé refusée. Vérifie-la sur console.anthropic.com.':"Le prof n'a pas répondu. Vérifie ta connexion et réessaie."}}
+function allData(){return{v:1,me,cards,packs,wts,plessons,cours}}
+async function exportData(){const msg=$('#bkMsg');const t=JSON.stringify(allData());
+ try{await navigator.clipboard.writeText(t);msg.textContent='Sauvegarde copiée. Colle-la dans l’autre version de l’app (Réglages, Importer), ou garde-la dans une note.'}
+ catch(e){const ta=$('#bkIn');ta.value=t;ta.select();msg.textContent='Sélectionne tout le texte ci-dessus et copie-le.'}}
+function importData(){const msg=$('#bkMsg'),ta=$('#bkIn');let o;try{o=JSON.parse(ta.value)}catch(e){msg.textContent="Ce texte n'est pas une sauvegarde valide.";return}
+ if(!o||!o.me){msg.textContent="Ce texte n'est pas une sauvegarde valide.";return}
+ me=Object.assign(DEF(),o.me);cards=o.cards||{};packs=o.packs||{};wts=o.wts||{};plessons=o.plessons||{};cours=o.cours||{};
+ putDoc(me);[cards,packs,wts,plessons,cours].forEach(m=>Object.values(m).forEach(d=>putDoc(d)));ta.value='';msg.textContent='Progrès importés !';render()}
+function saCard(){return `<div class="card"><h3>Sauvegarde et transfert</h3><p class="mut">Pour passer tes progrès d'une version à l'autre (Claude ↔ app installée), ou les garder en sécurité.</p><div class="row"><button type="button" class="btn" data-go="export">Exporter mes progrès</button><button type="button" class="btn" data-go="import">Importer</button></div><textarea class="txt" id="bkIn" style="min-height:70px;margin-top:10px" placeholder="Colle ici une sauvegarde pour l'importer"></textarea><p class="mut" id="bkMsg"></p></div>`
+ +(SA?`<div class="card"><h3>Prof IA</h3><p class="mut">${SAMPLE?'Activé sur ce téléphone.':"Hors de Claude, le prof IA (cours du jour, corrections, pack de la semaine) a besoin d'une clé API Anthropic. Crée-la sur console.anthropic.com (API keys), colle-la ici. Elle reste uniquement sur ce téléphone. L'utilisation est payante au nombre de mots (quelques centimes par cours)."}</p><input class="txt" id="keyIn" type="password" autocomplete="off" placeholder="${SAMPLE?'Clé enregistrée (colle une nouvelle clé pour la changer)':'sk-ant-…'}" style="font-size:16px;padding:10px"><p style="margin-top:8px"><button type="button" class="btn pri" data-go="key">${SAMPLE?'Changer / supprimer la clé':'Activer le prof IA'}</button> <span class="mut" id="keyMsg"></span></p><p class="mut">Sans clé, tout le reste marche : leçons, révisions, tests, micro, voix.</p></div>`:'')}
+
+function onReady(){if(applyFreeze())saveMe()}
+
+// ---------- Vues ----------
+const ROUTES=['aujourdhui','reviser','parler','progres'];
+function route(){const v=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'aujourdhui';document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});return v}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+function ring(p,label){const r=42,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 100 100" width="104" height="104" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#ff8a3d" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor" font-family="Lexend,sans-serif">${label}</text><text x="50" y="68" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Lexend,sans-serif">XP</text></svg>`}
+function render(){if(!ready||S)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&a.matches('input,textarea,select'))return;
+ const app=$('#app');if(!me.onb){$('#nav').hidden=true;app.innerHTML=onbView();return}
+ $('#nav').hidden=false;const v=route();app.innerHTML=({aujourdhui:homeView,reviser:revView,parler:talkView,progres:progView})[v]()+`<p class="status" id="status">${esc(STATUS)}</p>`}
+function onbView(){return `<div class="onb"><svg class="mark" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="40" r="22" fill="#ff8a3d"/><path d="M4 62c10-6 20-6 30 0s20 6 30 0 14-5 20-2v24H4z" fill="var(--sea)"/></svg><h1>Ton anglais pour Perth</h1><p>16 unités, une par semaine, pour comprendre et te faire comprendre au travail dès ton arrivée. 10 minutes par jour suffisent.</p>
+ <label class="f">Ton prénom<input id="fName" value="${esc(me.name)}" autocomplete="given-name" placeholder="Ton prénom"></label>
+ <label class="f">Date de départ<input id="fDep" type="date" value="${esc(me.depart)}"></label>
+ <p class="mut">On commence par un test de niveau : grammaire, écoute, lecture, orthographe et phrases à écrire. Il s'adapte à toi : il commence facile et monte de niveau tant que tu réussis. 10 à 15 minutes, son activé. Ne devine pas : « Je ne sais pas » rend le résultat juste.</p>
+ <button type="button" class="big" style="text-align:center" data-go="test">Commencer le test de niveau</button>
+ <button type="button" class="btn" data-go="skiptest">Passer le test pour l'instant</button></div>`}
+function contBtn(){const i=curUnit(),n=prog(i);if(unitsDone()===UNITS.length)return `<button type="button" class="big" data-go="drill">Programme terminé ! <small>Garde le rythme avec l'écoute express</small></button>`;
+ return `<button type="button" class="big" data-l="${i}:${n}">${n===0&&i===0&&!me.xp?'Commencer':'Continuer'} : unité ${i+1} · ${esc(LESSONS[n])}<small>${esc(UNITS[i].t)}</small></button>`}
+function pathHTML(){const c=curUnit();return `<div class="path">${UNITS.map((U,i)=>{const p=prog(i),lock=i>0&&prog(i-1)<5&&p===0,done=p>=5;
+ return `<div class="unit ${done?'done':''} ${i===c&&!done?'cur':''} ${lock?'lock':''}"><div class="n">${done?'✓':i+1}</div><div><h3>${esc(U.t)}</h3><div class="mut">Semaine du ${fdate(planDate(i))}${lock?' · verrouillée':''}</div><div class="dots">${LESSONS.map((L,j)=>`<button type="button" class="${p>j?'ok':p===j&&!lock?'nx':''}" data-l="${i}:${j}" ${lock||j>p?'disabled':''}>${esc(L)}</button>`).join('')}</div></div></div>`}).join('')}</div>`}
+function homeView(){const g=me.goal||30,tx=todayXP(),st=streak(),due=dueCards().length,dj=daysTo(me.depart);
+ const all=ALLS.concat(SURVIE.map(p=>wo(p,0))).filter(s=>s.u<=curUnit());const dayN=Math.floor(today()/864e5);const ph=all[dayN%all.length];
+ const ex=expected(),dn=unitsDone(),diff=dn-(ex-1);const T=lastTest();const wk2=T&&T.v===TESTV?Object.entries(T.sk).filter(([k])=>SKILLS[k]).sort((a,b)=>a[1]-b[1]):[];const weak=wk2.length?wk2[0][0]:null;
+ return `<div class="top"><div><p class="mut" style="margin:0">Salut ${esc(me.name||'')}</p></div><div class="chips"><span class="chip" style="color:var(--sun)">${ic('fire',1)}${st}</span><span class="chip">${ic('star',1)}${me.xp} XP</span></div></div>
+ <div class="hero"><div><h1>${tx>=g?'Objectif du jour atteint':`Encore ${g-tx} XP aujourd'hui`}</h1><p class="mut">${dj>0?`J-${dj} avant Perth`:'Tu es à Perth, continue !'} · niveau ${esc(T&&T.v===TESTV?T.label:'à tester')}</p></div>${ring(tx/g,tx)}</div>
+ ${T&&T.v===TESTV?'':`<button type="button" class="big sea" style="margin-top:12px" data-go="test">${T?'Refaire le nouveau test de niveau':'Faire le test de niveau'}<small>${T?'Plus précis que l’ancien, qui surestimait ton niveau':'Il s’adapte à toi, 10 à 15 minutes'}</small></button>`}
+ ${planCard()}
+ <div style="display:grid;gap:12px;margin-top:12px"><button type="button" class="big" data-go="cours">${coursToday()?'Refaire un cours avec ton prof':'Cours du jour avec ton prof'}<small>15 min, au micro ou à l'écrit : explications, pratique, mini-test, devoirs</small></button>${contBtn().replace('class="big"','class="big sea"')}${due?`<button type="button" class="big sea" data-go="review">Réviser ${due} mot${due>1?'s':''}<small>2 minutes, pour ne pas oublier</small></button>`:''}</div>
+ ${errList().length>=3?`<button type="button" class="big sea" style="margin-top:12px" data-go="target">Corriger mes ${Math.min(10,errList().length)} erreurs<small>Exercices choisis selon tes fautes</small></button>`:''}${questCard()}${coachCard()}
+ <div class="card"><p class="lbl" style="margin-top:0">Phrase du jour</p><div class="row" style="flex-wrap:nowrap">${sayBtn(ph.en)}<div><b>${esc(ph.en)}</b><br><span class="mut">${esc(ph.fr)}</span></div></div></div>
+ <div class="card"><h3>${diff>=0?(diff>0?`En avance de ${diff} unité${diff>1?'s':''}`:'Tu es dans les temps'):`En retard de ${-diff} unité${diff<-1?'s':''}`}</h3><p class="mut" style="margin:0">Cette semaine : unité ${Math.min(ex,UNITS.length)}, ${esc(UNITS[Math.min(ex,UNITS.length)-1].t)}. ${weak?'Ton point à renforcer : '+esc(SKILLS[weak]).toLowerCase()+'. '+esc(SKILL_TIP[weak]):''}</p></div>
+ <h2>Ton programme</h2>${pathHTML()}`}
+function errCard(){const L=errList();return `<div class="card"><h3>Mon carnet d'erreurs</h3>${L.length?`<p class="mut">${L.length} point${L.length>1?'s':''} à corriger. L'app les glisse aussi dans tes leçons jusqu'à ce que tu ne te trompes plus.</p><div class="lex" style="max-height:200px;margin-bottom:10px">${L.slice(0,8).map(x=>`<div><span style="flex:1"><b>${esc(x.en)}</b><br><span class="mut">${esc(x.fr)}</span></span><span class="lv">${x.n} erreur${x.n>1?'s':''}</span></div>`).join('')}</div><button type="button" class="big" style="text-align:center" data-go="target">Entraînement ciblé</button>`:'<p class="mut" style="margin:0">Tes erreurs arriveront ici. L’app te les refera travailler jusqu’à ce qu’elles disparaissent.</p>'}</div>`}
+function revView(){const due=dueCards(),L=cardList(),mast=L.filter(c=>c.box>=4).length;
+ return `<h1>Réviser</h1><p class="mut">Les mots reviennent juste avant que tu les oublies : demain, dans 3 jours, 7 jours, 14 jours… C'est la façon la plus efficace de retenir.</p>
+ <div class="card"><h3>${due.length?`${due.length} mot${due.length>1?'s':''} à revoir aujourd'hui`:"Rien à revoir aujourd'hui"}</h3><p class="mut">${L.length} mots appris · ${mast} maîtrisés</p>${due.length?`<button type="button" class="big" style="text-align:center" data-go="review">Réviser maintenant</button>`:L.length?`<button type="button" class="btn" data-go="hard">S'entraîner sur les mots difficiles</button>`:'<p class="mut" style="margin:0">Fais ta première leçon : les mots arriveront ici.</p>'}</div>
+ ${errCard()}
+ <div class="card"><h3>Écoute express</h3><p class="mut">10 phrases et mots à comprendre à l'oral, sans lire. Le meilleur exercice pour comprendre les Australiens.</p><button type="button" class="big sea" style="text-align:center" data-go="drill">Lancer (3 min)</button></div>
+ ${preplyCard()}
+ <div class="card"><h3>Mon lexique</h3><input class="txt" id="lexq" placeholder="Chercher un mot" style="font-size:16px;padding:10px;margin-bottom:10px"><div class="lex" id="lex">${lexRows('')}</div></div>`}
+function lexRows(f){const n=norm(f);const L=cardList().filter(c=>!n||norm(c.en+' '+c.fr).includes(n)).sort((a,b)=>a.en.localeCompare(b.en));
+ if(!L.length)return `<p class="mut">${cardList().length?'Aucun mot trouvé.':'Ton lexique se remplit au fil des leçons.'}</p>`;
+ return L.slice(0,300).map(c=>`<div>${sayBtn(c.en)}<span style="flex:1"><b>${esc(c.en)}</b><br><span class="mut">${esc(c.fr)}</span></span><span class="lv">${c.box>=4?'maîtrisé':c.box>=2?'en cours':'nouveau'}</span></div>`).join('')}
+function talkView(){const c=curUnit();
+ return `<h1>Parler</h1><p class="mut">Pour prendre confiance vite : écouter, répéter tout de suite (shadowing), puis répondre seul. Parle fort, même si c'est imparfait.</p>
+ ${DICT?'':`<p class="mut">Ici, l'app ne peut pas utiliser ton micro : écoute, dis la phrase à voix haute et valide toi-même. Sur ordinateur, dans Chrome ou l'app Claude, le micro vérifie ta prononciation.</p>`}
+ <div class="card"><h3>Construis tes phrases</h3><p class="mut">On te donne une idée en français, tu écris la phrase en anglais à ta façon. Le prof la corrige et t'explique la règle.</p><button type="button" class="big" style="text-align:center" data-go="atelier">Atelier phrases (6 phrases)</button></div>
+ <div class="card"><h3>Conversation avec l'IA</h3><p class="mut">Claude joue un Australien (patron, collègue, propriétaire…). Tu réponds en anglais, à l'écrit ou au micro, et il corrige tes erreurs au fil de l'eau.</p><div style="display:grid;gap:8px">${SCEN.map((s,i)=>`<button type="button" class="btn ${i===0?'pri':''}" style="text-align:left" data-chat="${i}">${esc(s[1])}</button>`).join('')}</div>${SAMPLE?'':`<p class="mut" style="margin-top:8px">${esc(NOAI())}</p>`}</div>
+ <div class="card"><h3>Répéter des phrases</h3><p class="mut">8 phrases utiles de tes unités et de survie.</p><button type="button" class="big" style="text-align:center" data-go="repeat">Commencer</button></div>
+ <div class="card"><h3>Répondre aux questions</h3><p class="mut">Les questions qu'on te posera en entretien et au travail, avec une bonne réponse à répéter.</p><button type="button" class="big sea" style="text-align:center" data-go="qa">Commencer</button></div>
+ <div class="card"><h3>Jeux de rôle</h3><p class="mut">Tu joues ton rôle dans les dialogues des unités débloquées.</p><div style="display:grid;gap:8px">${UNITS.slice(0,c+1).map((U,i)=>`<button type="button" class="btn" style="text-align:left" data-role="${i}">${i+1}. ${esc(U.t)}</button>`).join('')}</div></div>`}
+function weeklyCard(){const W=Object.values(wts).sort((a,b)=>a.wk<b.wk?-1:1).slice(-8);if(!W.length)return `<div class="card"><h3>Tests de la semaine</h3><p class="mut" style="margin:0">Ta courbe apparaîtra ici après ton premier test de la semaine (dans Aujourd'hui, carte Ton coach).</p></div>`;
+ return `<div class="card"><h3>Tests de la semaine</h3><div class="wk" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map(w=>`<div><span>${w.pct}%</span><i class="${w.pct>=80?'goal':''}" style="height:${Math.max(3,Math.round(w.pct*.8))}%"></i><span>${fdate(w.wk)}</span></div>`).join('')}</div></div>`}
+function progView(){const T=lastTest(),F=(me.tests||[]).find(t=>t.v===TESTV&&T&&T.v===TESTV),dn=unitsDone(),L=cardList();
+ const days=[...Array(7)].map((_,k)=>{const d=addD(today(),k-6);return{d,x:me.days[iso(d)]||0}});const mx=Math.max(me.goal||30,...days.map(d=>d.x));
+ const dj=daysTo(me.depart);const retest=T&&(dn>=8||dj<=21);
+ return `<h1>Progrès</h1>
+ <div class="card"><p class="lbl" style="margin-top:0">Niveau</p><h3 style="font-size:24px">${T?esc(T.label):'Pas encore testé'}${F&&T!==F?` <span class="mut" style="font-size:15px">(départ : ${esc(F.label)})</span>`:''}</h3><p class="mut">Objectif avant le départ : B1, être autonome au travail.</p><div class="bar"><i style="width:${Math.round(dn/UNITS.length*100)}%"></i></div><p class="mut" style="margin-top:6px">${dn} unité${dn>1?'s':''} sur ${UNITS.length}</p>
+  ${T?Object.keys(SKILLS).filter(k=>T.sk[k]!=null).map(k=>skRow(SKILLS[k],T.sk[k],F&&F!==T?F.sk[k]:null)).join(''):''}
+  <button type="button" class="${retest||!T?'btn pri':'btn'}" style="margin-top:10px" data-go="test">${T?'Refaire le test':'Faire le test de niveau'}</button>${T&&!retest?'<p class="mut" style="margin-top:6px">Refais-le à mi-parcours (unité 8) puis juste avant le départ pour voir tes progrès.</p>':''}</div>
+ <div class="grid2"><div class="tile"><b>${streak()}</b><span class="mut">jours d'affilée (record ${me.best||0})</span></div><div class="tile"><b>${me.xp}</b><span class="mut">XP au total</span></div><div class="tile"><b>${L.length}</b><span class="mut">mots et phrases appris</span></div><div class="tile"><b>${L.filter(c=>c.box>=4).length}</b><span class="mut">maîtrisés</span></div></div>
+ <div class="card"><h3>Les 7 derniers jours</h3><div class="wk">${days.map(o=>`<div><span>${o.x||''}</span><i class="${o.x>=(me.goal||30)?'goal':''}" style="height:${Math.round(o.x/mx*80)}%"></i><span>${o.d.toLocaleDateString('fr-FR',{weekday:'narrow'})}</span></div>`).join('')}</div></div>
+ ${weeklyCard()}
+ ${saCard()}
+ <div class="card"><h3>Réglages</h3>
+  <label class="f">Prénom<input id="sName" value="${esc(me.name)}" autocomplete="given-name"></label>
+  <label class="f">Date de départ<input id="sDep" type="date" value="${esc(me.depart)}"></label>
+  <label class="f">À propos de moi, pour le prof IA<textarea id="sAbout" class="txt" style="min-height:70px;font-size:16px" placeholder="Mon métier, mes jobs visés, ce que je veux pouvoir dire, mes contraintes…">${esc(me.about||'')}</textarea></label>
+  <p class="lbl">Objectif par jour</p><div class="seg">${[20,30,50].map(g=>`<button type="button" data-goal="${g}" aria-pressed="${(me.goal||30)===g}">${g} XP${g===30?' (≈ 10 min)':''}</button>`).join('')}</div>
+  <p class="lbl">Vitesse de la voix</p><div class="seg"><button type="button" data-slow="0" aria-pressed="${!me.slow}">Normale</button><button type="button" data-slow="1" aria-pressed="${!!me.slow}">Lente</button></div>
+  <p class="mut" style="margin-top:8px">${VOICE?'Voix : '+esc(VOICE.name)+(/AU/i.test(VOICE.lang)?' (accent australien)':''):TTS?'Voix de Claude':"Aucune voix anglaise trouvée sur cet appareil."}</p>
+  <p class="lbl">Rappel chaque soir</p><p class="mut">L'app ne peut pas envoyer de notification. Ce bouton crée un fichier d'agenda : un rappel chaque soir à 21 h jusqu'au départ. Ouvre-le sur ton téléphone pour l'ajouter.</p><button type="button" class="btn" data-go="ics">Créer le rappel</button> <span class="mut" id="icsMsg"></span>
+ </div>`}
+
+// ---------- Événements ----------
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,a');if(!t)return;
+ if(t.dataset.say!=null){say(t.dataset.say,{slow:t.hasAttribute('data-slow'),fast:t.hasAttribute('data-fast')});if(!t.closest('#ov'))return}
+ if(t.closest('#ov'))return ovClick(t);
+ if(t.dataset.l){const [i,j]=t.dataset.l.split(':').map(Number);return startLesson(i,j)}
+ if(t.dataset.role)return startRole(+t.dataset.role);
+ if(t.dataset.chat)return startChat(+t.dataset.chat);
+ if(t.dataset.course&&!t.closest('#ov'))return startPL(t.dataset.course);
+ if(t.dataset.ask){const a=$('#askIn');if(a){a.value=t.dataset.ask;a.focus();const k=a.value.indexOf('…');if(k>=0)a.setSelectionRange(k,k+1)}return}
+ if(t.dataset.goal){me.goal=+t.dataset.goal;saveMe();return render()}
+ if(t.dataset.slow!=null){me.slow=t.dataset.slow==='1';saveMe();return render()}
+ const g=t.dataset.go;if(!g)return;
+ if(g==='test'){readOnb();return startTest()}
+ if(g==='skiptest'){readOnb();me.onb=true;saveMe();return render()}
+ if(g==='review')return startReview();
+ if(g==='hard')return startReview(cardList().sort((a,b)=>(a.box-b.box)||(a.due<b.due?-1:1)).slice(0,10),'Mots difficiles');
+ if(g==='drill')return startDrill();
+ if(g==='repeat')return startRepeat();
+ if(g==='qa')return startQA();
+ if(g==='preply')return addPreply();
+ if(g==='ics')return ics();
+ if(g==='makepack')return makePack(t);
+ if(g==='pack0')return packLesson(0);
+ if(g==='pack1')return packLesson(1);
+ if(g==='packlist')return packListView();
+ if(g==='weekly')return startWeekly();
+ if(g==='ask')return askCoach();
+ if(g==='target')return startTarget();
+ if(g==='cours')return startCours();
+ if(g==='continue'){const i=curUnit();return startLesson(i,Math.min(4,prog(i)))}
+ if(g==='course')return addCourse();
+ if(g==='export')return exportData();
+ if(g==='import')return importData();
+ if(g==='key')return testKey();
+ if(g==='atelier')return startAtelier()});
+function readOnb(){const n=$('#fName'),d=$('#fDep');if(n)me.name=n.value.trim();if(d&&d.value)me.depart=d.value}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='sName'){me.name=t.value.trim();saveMe()}if(t.id==='sDep'&&t.value){me.depart=t.value;saveMe()}if(t.id==='sAbout'){me.about=clip(t.value,400);saveMe()}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='lexq')$('#lex').innerHTML=lexRows(t.value);if((t.id==='tin'||t.id==='chatIn')&&S)S.typed=t.value});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&ev.target.id==='chatIn'&&S){ev.preventDefault();return S.kind==='cours'?coursSend():chatSend()}if(ev.key==='Enter'&&ev.target.id==='tin'&&S){ev.preventDefault();const b=document.querySelector('#ov [data-check],#ov [data-tcheck],#ov [data-next]');if(b)b.click()}});
+function ovClick(t){const e=cur(),d=t.dataset;
+ if(d.close!=null)return closeOv();
+ if(d.retry!=null){const {ui,n}=S;return startLesson(ui,n)}
+ if(d.endnext!=null){const {ui,n}=S;return n<4?startLesson(ui,n+1):closeOv()}
+ if(S.done)return;
+ if(d.why!=null)return explain();
+ if(S.kind==='cours'){if(d.csend!=null)return coursSend();if(d.cdk!=null)return coursSend('(je ne sais pas)');if(d.copt!=null)return coursSend(d.copt);if(d.coursend!=null)return coursFinish();if(d.retryprof!=null){S.err='';return profTurn()}if(d.voice!=null){me.voice=me.voice===false;if(me.voice===false)hush();return draw()}}
+ if(d.send!=null)return chatSend();
+ if(d.chatend!=null)return finish(true);
+ if(d.chatfr!=null){S.showFr=!S.showFr;return draw()}
+ if(d.chatsay!=null){const m=[...S.msgs].reverse().find(m=>m.who==='ai');if(m)say(m.text);return}
+ if(d.next!=null)return next();
+ if(d.play!=null)return sayLines(e.d.l);
+ if(d.rev!=null){S.rev=!S.rev;return draw()}
+ if(d.mic!=null&&DICT){if(S.rec){DICT.stop().catch(()=>{});return}hush();S.rec=true;S.heard='';S.msg='';draw();DICT.start({language:'en'}).catch(err=>{S.rec=false;if(err&&err.code==='not_granted')DICT=null;draw()});return}
+ if(e.t==='test'){
+  if(d.o!=null){if(S.lock)return;S.lock=true;S.pick=+d.o;draw();const ok=e.o[+d.o]===e.it.o[0],i0=S.i,s0=S;return setTimeout(()=>{if(S!==s0||S.i!==i0)return;S.lock=false;tAnswer(ok?1:0)},160)}
+  if(d.dk!=null)return tAnswer(0);
+  if(d.tplay!=null){if((S.plays||0)>=3)return;S.plays=(S.plays||0)+1;say(e.it.a,{fast:e.it.fast});return draw()}
+  if(d.tcheck!=null){const inp=$('#tin');if(inp)S.typed=inp.value;if(!String(S.typed||'').trim())return;if(e.it.t==='write')return testWrite();const r=typed(S.typed||'',e.it.a);return tAnswer(r==='ok'?1:r==='almost'?.5:0)}
+  return}
+ if(d.o!=null&&!S.st){const v=e.o[+d.o];S.pick=+d.o;const right=e.t==='fr2en'?e.w.en:e.t==='dq'?e.x[1]:e.w.fr;
+  return judge(v===right?'ok':'ko',e.t==='dq'?'':e.t==='fr2en'?e.w.en:`${e.w.en} = ${e.w.fr}`,v)}
+ if(d.tile!=null&&!S.st){S.built=(S.built||[]).concat(+d.tile);return draw()}
+ if(d.built!=null&&!S.st){S.built.splice(+d.built,1);return draw()}
+ if(d.hint2!=null){S.hint=true;return draw()}
+ if(d.check!=null&&!S.st&&e.t==='write')return writeCheck();
+ if(d.check!=null&&!S.st){if(e.t==='order'){const got=(S.built||[]).map(k=>e.o[k]).join(' ');return judge(norm(got)===norm(e.w.en)?'ok':'ko',e.w.en,got)}
+  const inp=$('#tin');const val=inp?inp.value:S.typed||'';S.typed=val;const r=typed(val,e.w.en);if(!val.trim())return;return judge(r,e.w.en+(e.t==='dictee'?' = '+e.w.fr:''),val)}
+ if(d.pl!=null||d.pr!=null){if(d.pl!=null)S.pl=+d.pl;else S.pr=+d.pr;S.flashBad=null;
+  if(S.pl!=null&&S.pr!=null){const a=e.L[S.pl],b=e.R[S.pr];if(a.en===b.en){S.matched=(S.matched||[]).concat(a.en);say(a.en);beep(true)}else{S.flashBad='r'+S.pr;S.pairErr=(S.pairErr||0)+1;beep(false)}S.pl=null;S.pr=null;
+   if((S.matched||[]).length===e.L.length){S.st='ok';S.answer='';S.good++;return draw()}}
+  return draw()}
+ if(d.said!=null){if(e.t==='qa'){S.spoke++;return next()}return spoken()}
+ if(d.skip!=null){S.st=null;return next()}
+ if(d.flip!=null){S.flip=true;draw();if((e.c.box||0)>=3)say(e.c.en);return}
+ if(d.grade!=null){const good=d.grade==='1';grade(e.c,good);if(good)S.good++;else{S.bad++;if(!e.re)S.q.push({...e,re:1})}return next()}}
+
+// ---------- Mots Preply et rappels ----------
+function addPreply(){const ta=$('#preply'),msg=$('#preplyMsg');let n=0;
+ ta.value.split('\n').forEach(l=>{const m=l.split(/\s*[=:]\s*/);if(m.length>=2&&m[0].trim()&&m[1].trim()){const id=cid(m[0].trim());if(!cards[id]){addCard(m[0].trim(),m.slice(1).join(' = ').trim(),'preply',1,0);n++}}});
+ msg.textContent=n?`${n} mot${n>1?'s':''} ajouté${n>1?'s':''} aux révisions.`:"Aucun mot reconnu. Écris par exemple : to look for = chercher";if(n){ta.value='';$('#lex').innerHTML=lexRows('')}}
+async function ics(){const msg=$('#icsMsg');try{const dl=window.claude&&claude.use?await claude.use('downloads'):{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};if(!dl){msg.textContent="Ici, l'app ne peut pas créer de fichier. Ouvre-la sur claude.ai.";return}
+ const d0=iso(today()).replace(/-/g,''),until=me.depart.replace(/-/g,'')+'T235959',st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const R=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Anglais Perth//FR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:anglais-perth-soir-'+d0+'@app','DTSTAMP:'+st,'DTSTART:'+d0+'T210000','DURATION:PT10M','RRULE:FREQ=DAILY;UNTIL='+until,'SUMMARY:Anglais : 10 minutes','DESCRIPTION:Une leçon et tes révisions dans ton app Anglais Perth.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Anglais : 10 minutes','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ await dl.save({filename:'rappel-anglais.ics',data:R.join('\r\n')});msg.textContent='Ouvre le fichier sur ton téléphone pour ajouter le rappel.'}
+ catch(err){msg.textContent=err&&err.code==='declined'?'Annulé.':"Le fichier n'a pas pu être créé. Réessaie depuis claude.ai."}}
+
+// ---------- Démarrage ----------
+function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();me=Object.assign(DEF(),me||{});ready=true;onReady();setStatus(why);render()}
+const timer=setTimeout(()=>goLocal('Progrès enregistrés sur cet appareil seulement (compte indisponible pour le moment).'),10000);
+(async()=>{try{if(!window.claude||!claude.use)return;
+ claude.use('dictation').then(d=>{if(!d)return;DICT=d;
+  d.onFinal(({text})=>{if(S){S.heard=((S.heard||'')+' '+text).trim();const h=document.querySelector('.heard');if(h)h.textContent=S.heard}});
+  d.onPartial(({text})=>{const h=document.querySelector('.heard');if(h&&S)h.textContent=((S.heard||'')+' '+text).trim()});
+  d.onState(({state})=>{if(state==='idle'&&S&&S.rec){S.rec=false;evalSpeech()}});if(ready)S?draw():render()}).catch(()=>{});
+ claude.use('sample').then(s=>{if(s){SAMPLE=s;if(ready&&!S)render()}}).catch(()=>{});
+ claude.use('tts').then(t=>{if(t){TTS=t;if(ready&&!S)render()}}).catch(()=>{});
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!db||!user){clearTimeout(timer);return goLocal('Progrès enregistrés sur cet appareil seulement.')}
+ const id=await user.id();if(mode!=='loading')return;
+ col=db.collection('data/users/'+id+'/lists/anglais');
+ db.collection('preply').onSnapshot(sn=>{const m={};for(const d of sn.docs){const o=cleanPL({...d.data()});o.id='sp_'+d.id;m[o.id]=o}sharedP=m;if(ready&&!S)render()},()=>{});
+ col.onSnapshot(snap=>{if(mode==='local')return;if(!ready&&snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+  clearTimeout(timer);mode='db';const nc={};let nm2=null;
+  for(const d of snap.docs){const o={...d.data()};o.id=o.id||d.id;if(o.k==='me')nm2=o;else if(o.k==='c')nc[o.id]=o;else if(o.k==='pack')packs[o.id]=o;else if(o.k==='wt')wts[o.id]=o;else if(o.k==='plesson')plessons[o.id]=o;else if(o.k==='cours')cours[o.id]=o}
+  if(S){if(nm2&&!ready)me=Object.assign(DEF(),nm2);Object.assign(cards,nc);return}
+  cards=nc;me=Object.assign(DEF(),nm2||me||{});const first=!ready;ready=true;if(first)onReady();setStatus('Progrès enregistrés dans ton compte Claude : privés, sur ton téléphone et ton ordinateur.');render()},
+  ()=>{clearTimeout(timer);goLocal('Progrès enregistrés sur cet appareil seulement (accès au compte refusé).')});
+}catch(e){clearTimeout(timer);goLocal('Progrès enregistrés sur cet appareil seulement.')}})();
+if(!window.claude||!window.claude.use){clearTimeout(timer);saBoot();goLocal('Progrès enregistrés sur ce téléphone. Pense à exporter une sauvegarde de temps en temps (Progrès, Réglages).')}
+}
+
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
