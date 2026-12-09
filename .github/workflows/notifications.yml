@@ -1,0 +1,33 @@
+name: Notifications
+on:
+  schedule:
+    - cron: '0 8 * * 0'   # dimanche 9 h à Paris (16 h à Perth) : bilan de la semaine
+    - cron: '0 17 * * 3'  # mercredi 18 h à Paris : rappel de mi-semaine
+  workflow_dispatch:
+    inputs:
+      type:
+        description: 'dimanche ou mercredi'
+        default: 'dimanche'
+permissions:
+  contents: write
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save web-push@3
+      - run: node push/send.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          TYPE: ${{ inputs.type }}
+      # GitHub coupe les tâches planifiées après 60 jours sans activité : on garde le dépôt actif.
+      - name: Garder actif
+        run: |
+          last=$(git log -1 --format=%ct); now=$(date +%s)
+          if [ $(( (now-last)/86400 )) -ge 40 ]; then
+            git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+            git commit --allow-empty -m "Garder les notifications actives" && git push
+          fi

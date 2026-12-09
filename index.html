@@ -350,7 +350,24 @@ const STATUTS=['À postuler','Candidature envoyée','Entretien','En poste','Term
 let items={},cfg=null,col=null,mode='loading',ready=false,filter='todo',mMode=null,bMonth=iso(today()).slice(0,7);
 const LS='projet-australie-v2';
 const list=k=>Object.values(items).filter(i=>i.k===k);
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,cfg}))}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,cfg}))}catch(e){}writeResume()}
+// petit résumé lu par les notifications (reste sur le téléphone)
+function writeResume(){try{if(!('caches' in window)||!cfg)return;const T=iso(today()),w0=iso(add(today(),-7)),w1=iso(add(today(),7));
+  const ts=Object.values(items).filter(t=>t.k==='task'&&t.phase!=='valise'),todo=ts.filter(t=>!t.done&&t.due).sort((a,b)=>a.due<b.due?-1:1);
+  const r={prenom:cfg.prenom||'',faites:ts.filter(t=>t.done&&t.doneAt>w0).length,semaine:todo.filter(t=>t.due>=T&&t.due<=w1).length,retard:todo.filter(t=>t.due<T).length,prochaine:todo[0]?todo[0].t:''};
+  caches.open('australie-data').then(c=>c.put('/__resume',new Response(JSON.stringify(r),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
+const VAPID='BIFC5SKuHZDNI_18wUrpeE991i3P6yU2NnoAqrxR2EDSZFfnRADIRbsE9P7jmQUkYw-F03jBf_l9-jmvCC6kfds';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function enablePush(){const out=$('#pushOut');
+  try{if(isIOS&&!standalone){out.innerHTML='<b>Installe d\'abord l\'app sur l\'écran d\'accueil</b> (Plus › Installer), puis ouvre-la depuis son icône et reviens ici.';return}
+   if(!('serviceWorker' in navigator)||!('PushManager' in window)){out.textContent="Ce téléphone ne permet pas les notifications (iPhone : iOS 16.4 minimum).";return}
+   const perm=await Notification.requestPermission();if(perm!=='granted'){out.textContent="Notifications refusées. Tu peux les autoriser dans Réglages › Notifications › Australie.";return}
+   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+   const code=JSON.stringify(sub);save({...cfg,pushOn:iso(today())});writeResume();
+   $('#pushOut').innerHTML=`<p><b>Dernière étape :</b> copie ce code et envoie-le à Claude dans la conversation.</p><textarea id="pushCode" readonly rows="4" style="width:100%;font-size:12px">${esc(code)}</textarea><button type="button" class="pri" id="pushCopy" style="width:100%;margin-top:6px">Copier le code</button>`}
+  catch(e){out.textContent='Erreur : '+(e&&e.message||e)}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');items=o.items||{};cfg=o.cfg||null}catch(e){}}
 function put(o){if(!ready)return;if(o.k==='cfg')cfg=o;else items[o.id]=o;
   if(mode==='db')col.doc(o.id).set(o).catch(()=>status('Erreur de sauvegarde, réessaie dans un instant.'));else lsSave()}
@@ -445,6 +462,9 @@ function renderHome(){
     <details><summary>${ic('bell','mi')}<span>Rappels sur mon téléphone</span>${ic('chev','ch')}</summary><div class="mbody">
      <p class="mut">L'app ne peut pas envoyer de notifications. Ce bouton crée un fichier d'agenda : un rappel chaque dimanche à 10 h pour tes démarches, et un rappel le jour de chaque démarche. Refais-le si tu changes des dates.</p>
      <button type="button" class="pri" id="ics" style="width:100%">Ajouter mes rappels à l'agenda</button><p class="mut" id="icsMsg"></p></div></details>
+    <details><summary>${ic('bell','mi')}<span>Notifications</span>${ic('chev','ch')}</summary><div class="mbody">
+     <p class="mut">Un bilan chaque dimanche matin et un petit rappel le mercredi soir, avec ta prochaine démarche.${C().pushOn?' <b>Activées le '+esc(fd(C().pushOn,{day:'numeric',month:'long'}))+'.</b>':''}</p>
+     <button type="button" class="pri" id="pushOn" style="width:100%">${C().pushOn?'Réactiver les notifications':'Activer les notifications'}</button><div id="pushOut" style="margin-top:8px"></div></div></details>
     <details><summary>${ic('clock','mi')}<span>Bilan de la semaine</span>${ic('chev','ch')}</summary><div class="mbody">${bilan()}</div></details>
     <details><summary>${ic('phone','mi')}<span>Installer sur l'écran d'accueil</span>${ic('chev','ch')}</summary><div class="mbody">
      <p><b>iPhone</b> : ouvre ce lien dans <b>Safari</b>, touche Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».</p>
@@ -622,12 +642,15 @@ document.addEventListener('click',e=>{const t=e.target;
   const fl=t.closest('[data-filter]');if(fl){filter=fl.dataset.filter;renderTasks();return}
   const mm=t.closest('[data-m]');if(mm){mMode=mm.dataset.m;renderMoney();return}
   if(t.id==='exp'){exportData();return}
+  if(t.id==='pushOn'){enablePush();return}
+  if(t.id==='pushCopy'){const ta=$('#pushCode');ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast('Code copié : colle-le dans la conversation avec Claude')).catch(()=>{document.execCommand('copy');toast('Code copié')});return}
   if(t.id==='ics')makeIcs()});
 
 // ---------- Agenda (.ics) ----------
 const icsD=s=>s.replace(/-/g,'');
 const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 async function saveFile(name,data,type){try{const blob=new Blob([data],{type});const file=new File([blob],name,{type});
+  if(type==='text/calendar'&&/iPhone|iPad/.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(data);return true}
   if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==='AbortError')return false}}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
 async function exportData(){const ok=await saveFile('projet-australie-sauvegarde-'+iso(today())+'.json',JSON.stringify({app:'projet-australie',v:2,date:new Date().toISOString(),cfg,items},null,1),'application/json');
@@ -651,7 +674,7 @@ route();
 function migrate(){if(!cfg||(cfg.planV||1)>=PLANV)return;list('task').filter(t=>t.cat==='Ramadan').forEach(t=>{delete items[t.id];if(mode==='db')col.doc(t.id).delete().catch(()=>{})});const have=new Set(list('task').map(t=>t.t));
   PLAN.forEach(([phase,cat,t,off],i)=>{if(!have.has(t))put({id:'p'+i+'-'+uid(),k:'task',phase,cat,t,due:dueFor(phase,off),done:false,o:i})});
   put({...cfg,planV:PLANV});setTimeout(()=>toast('Nouvelles démarches ajoutées à ton plan'),600)}
-function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();ready=true;migrate();render();status(why)}
+function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();ready=true;migrate();render();status(why);writeResume()}
 goLocal('Données enregistrées sur ce téléphone.');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
