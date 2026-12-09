@@ -4,7 +4,7 @@ on:
     - cron: '0 8 * * 0'   # dimanche 9 h à Paris (16 h à Perth) : bilan de la semaine
     - cron: '0 17 * * 3'  # mercredi 18 h à Paris : rappel de mi-semaine
   push:
-    paths: ['push/abonnement.json']   # nouvel abonnement : notification de test
+    paths: ['push/**']   # nouvel abonnement : notification de test
   workflow_dispatch:
     inputs:
       type:
