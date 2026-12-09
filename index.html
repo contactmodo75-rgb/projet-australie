@@ -82,6 +82,12 @@ form.add .wide{grid-column:1/-1}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25)}
 .kv b{white-space:nowrap}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
+.tkbox summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.tkbox summary::-webkit-details-marker{display:none}
+.tk{border-top:1px solid var(--line);padding:12px 0}.tk.got .tkh b{color:var(--ok)}.tk p{margin:4px 0}.tkh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tkm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.tks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.tks button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tks button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:light-dark(#fff,#08262d)}.tk.got .tks button[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.traps{margin:0;padding-left:18px}.traps li{margin:6px 0;font-size:15px}
 .pill.no{background:light-dark(#fbe0d8,#3a1d15);color:var(--earth)}
 .setup{max-width:520px;margin:0 auto}
 .setup label,.lab{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-bottom:10px}
@@ -197,7 +203,7 @@ nav{backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.
 
 <section id="v-travail" hidden>
   <h2>Travail</h2>
-  <p class="lead">Tes candidatures, tes jobs et tes paies. L'app vérifie le salaire minimum et la limite de 6 mois par employeur.</p>
+  <p class="lead">Tes tickets, tes candidatures, tes jobs et tes paies. L'app vérifie le salaire minimum et la limite de 6 mois par employeur.</p>
   <div id="work"></div>
 </section>
 
@@ -224,7 +230,8 @@ nav{backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.
   <ul>
     <li><b>Transperth</b> gère les bus, les trains et le ferry. Prends une carte <b>SmartRider</b> : moins cher que les tickets papier.</li>
     <li>Les bus <b>CAT</b> du centre-ville sont gratuits.</li>
-    <li><b>Conduire</b> : l'Australie-Occidentale n'accepte pas le permis international. Garde ton permis français avec sa traduction NAATI. On roule à gauche.</li>
+    <li><b>Conduire</b> : garde toujours ton permis français avec sa traduction NAATI, et le permis international si tu l'as (les loueurs et assureurs le demandent souvent). On roule à gauche.</li>
+    <li><b>Acheter une voiture</b> : fais le transfert d'immatriculation (« rego ») au Department of Transport dans les 14 jours et prends une assurance en plus de celle incluse dans la rego.</li>
   </ul>
   <h3>Les codes australiens</h3>
   <ul>
@@ -301,9 +308,39 @@ const PLAN=[
  ['place','Santé',"Renouveler l'assurance santé (6 mois de plus)",150],
  ['place','France',"Déclaration de revenus française (en ligne)",'2027-05-20'],
  ['place','Papiers',"Déclaration d'impôts australienne (année fiscale close au 30 juin)",'2027-07-20'],
+ ['avant','Papiers',"Demander le permis international (gratuit sur le site de l'ANTS, compter plusieurs semaines)",90],
+ ['avant','Papiers',"Vérifier sur VEVO que le visa est bien lié à mon passeport",60],
+ ['avant','Santé',"Faire préparer 3 mois de médicaments, ordonnances avec le nom de la molécule",30],
+ ['avant','Travail',"Préparer 2 références (nom, téléphone, e-mail) à mettre sur le CV",30],
+ ['avant','Formation',"Créer mon USI (numéro gratuit, obligatoire pour passer un ticket)",14],
+ ['avant','Formation',"Faire la formation hygiène alimentaire gratuite en ligne (FoodSafe)",14],
+ ['avant','France',"Donner une procuration à un proche (courrier, banque, impôts)",14],
+ ['avant','France',"Arrêter l'allocation chômage le jour du départ (la toucher pendant le PVT = fraude)",7],
+ ['avant','Argent',"Prévenir mes banques du séjour et augmenter les plafonds de paiement",7],
+ ['place','Papiers',"Créer mon compte myGov et le relier à l'ATO (impôts)",10],
+ ['place','Argent',"Choisir UN seul fonds de super et le donner à chaque employeur",10],
+ ['place','Travail',"Prendre en photo chaque fiche de paie (preuve en cas de litige)",14],
+ ['place','Formation',"Passer le brevet de premiers secours (First Aid)",21],
+ ['retour','Papiers',"Télécharger mon « income statement » dans myGov avant de partir",388],
  ['retour','Argent',"Fermer le compte australien et rapatrier l'argent",392],
  ['retour','Argent',"Récupérer la superannuation (DASP) après le départ",395]
 ];
+const PLANV=2;
+// ---------- Tickets (formations utiles à Perth) ----------
+const TICKETS=[
+ {id:'usi',n:'USI',w:'Numéro gratuit, obligatoire avant toute formation officielle',sec:'Tous',d:'5 min en ligne',c:0,r:1,u:'https://www.usi.gov.au'},
+ {id:'food',n:'Hygiène alimentaire (FoodSafe)',w:'Demandé en cuisine, café, fast-food, usine alimentaire',sec:'Restauration',d:'1 à 2 h en ligne',c:0,r:1,u:'https://www.health.wa.gov.au/Articles/F_I/Food-safety-management-tools-for-food-businesses'},
+ {id:'white',n:'White Card',w:'Obligatoire pour mettre un pied sur un chantier',sec:'Construction',d:'1 jour',c:[100,180],r:1},
+ {id:'aid',n:'Premiers secours (First Aid)',w:'Plus sur le CV, demandé partout, valable 3 ans',sec:'Tous',d:'1 jour',c:[100,180],r:1},
+ {id:'fork',n:'Cariste (forklift LF)',w:'Entrepôts, logistique, usines : très recherché',sec:'Manutention',d:'2 à 4 jours',c:[400,700],r:1},
+ {id:'police',n:'Casier judiciaire australien (police check)',w:'Demandé par beaucoup d\'employeurs et d\'agences',sec:'Tous',d:'En ligne, quelques jours',c:[40,60],r:0},
+ {id:'traffic',n:'Contrôle de la circulation (traffic control)',w:'Chantiers routiers, bien payé, beaucoup d\'offres à Perth',sec:'Construction',d:'2 jours',c:[300,600],r:0},
+ {id:'height',n:'Travail en hauteur (working at heights)',w:'Souvent demandé en plus de la White Card',sec:'Construction',d:'1 jour',c:[150,250],r:0},
+ {id:'ewp',n:'Nacelle (EWP, moins de 11 m)',w:'Chantiers, entrepôts, maintenance',sec:'Construction',d:'1 à 2 jours',c:[300,500],r:0},
+ {id:'manual',n:'Manutention (manual handling)',w:'Port de charges en sécurité, souvent offert par l\'agence',sec:'Manutention',d:'Quelques heures',c:[0,100],r:0},
+ {id:'barista',n:'Barista',w:'Cafés : le café est roi en Australie',sec:'Restauration',d:'1 jour',c:[100,200],r:0},
+ {id:'mine',n:'Induction mines (Standard 11)',w:'Pour viser les mines en FIFO, très bien payé mais exigeant',sec:'Mines',d:'1 à 2 jours',c:[250,450],r:0}];
+const TST=['À faire','Prévu','Obtenu'];
 const BAG=["Passeport","Avis de visa imprimé","Relevé bancaire (5 000 AUD minimum)","Attestation d'assurance","Permis + traduction NAATI","CV imprimés","Cartes Revolut et Bunq (rangées séparément)","Adaptateur prise australienne (type I)","Chargeur et batterie externe","Médicaments et ordonnances","Crème solaire et casquette","Chaussures de sécurité (chantier)","Vêtements chauds (hiver de juin à août)","Tapis de prière"];
 const CATS=['Logement','Voiture','Courses','Téléphone','Transport','Projet Australie','Loisirs','VTC','Chômage','Salaire','Autre'];
 const STATUTS=['À postuler','Candidature envoyée','Entretien','En poste','Terminé','Refusé'];
@@ -481,7 +518,22 @@ function renderWork(){
   const alerts=jobs.filter(j=>j.statut==='En poste'&&j.debut).map(j=>{const end=addM(pd(j.debut),6),n=Math.round((end-today())/864e5);
     return n<=30?`<div class="alert">${esc(j.emp||j.poste)} : la limite de 6 mois chez cet employeur ${n>=0?'tombe dans '+n+' jours':'est dépassée'} (${end.toLocaleDateString('fr-FR')}). Prévois la suite.</div>`:''}).join('');
   const jobOpts=jobs.map(j=>`<option value="${esc(j.id)}">${esc(j.emp||j.poste)}</option>`).join('');
+  const tk=id=>(items['tk-'+id]||{}).st||0;const got=TICKETS.filter(t=>tk(t.id)===2).length;
+  const cost=TICKETS.filter(t=>tk(t.id)===1&&t.c).reduce((a,t)=>a+(t.c[0]+t.c[1])/2,0);
+  const tkCard=t=>`<div class="tk${tk(t.id)===2?' got':''}"><div class="tkh"><b>${esc(t.n)}</b>${t.r?'<span class="pill">Conseillé pour toi</span>':''}</div>
+    <p class="mut">${esc(t.w)}</p><p class="tkm"><span>${esc(t.sec)}</span><span>${esc(t.d)}</span><span>${t.c===0?'Gratuit':'≈ '+t.c[0]+(t.c[1]?'–'+t.c[1]:'')+' AUD'}</span>${t.u?`<a href="${t.u}" target="_blank" rel="noopener">Site officiel</a>`:''}</p>
+    <div class="tks" role="group" aria-label="Statut">${TST.map((s,i)=>`<button type="button" data-tk="${t.id}" data-st="${i}" aria-pressed="${tk(t.id)===i}">${s}</button>`).join('')}</div></div>`;
   $('#work').innerHTML=`${alerts}
+   <details class="card tkbox" ${got?'':'open'}><summary><h3 style="margin:0">Mes tickets</h3><span class="mut">${got} obtenu${got>1?'s':''} sur ${TICKETS.length}${cost?' · prévus ≈ '+Math.round(cost)+' AUD':''}</span></summary>
+    <p class="mut" style="margin-top:8px">Les « tickets » sont les formations courtes que les employeurs demandent. Commence par les gratuits avant de partir. Prix indicatifs : compare 2 ou 3 centres à Perth.</p>
+    ${TICKETS.map(tkCard).join('')}
+    <div class="tip">Le RSA (service d'alcool) n'est pas dans la liste : il mène surtout aux bars, que tu as écartés.</div></details>
+   <div class="card" style="margin:14px 0"><h3 style="margin-top:0">Pièges à éviter</h3><ul class="traps">
+    <li>Un employeur qui demande de l'argent pour un job, une formation « obligatoire » ou un logement : c'est une arnaque.</li>
+    <li>Jamais de caution pour une chambre sans l'avoir visitée.</li>
+    <li>Payé « cash » sans fiche de paie : pas de super, pas de protection. Exige une fiche de paie.</li>
+    <li>On te demande de prendre un ABN (statut d'indépendant) pour un job salarié : souvent un faux statut pour te payer moins.</li>
+    <li>Un essai non payé de plus de quelques heures est illégal.</li></ul></div>
    <h3>Mes candidatures et mes jobs</h3>
    ${jobs.length?jobs.map(j=>`<div class="card" style="margin-bottom:10px" data-id="${esc(j.id)}"><div style="display:flex;gap:8px;align-items:center"><input type="text" class="txt" data-f="poste" value="${esc(j.poste)}" aria-label="Poste" style="font-weight:600"><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:6px">
@@ -526,7 +578,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();const
     if(a==='task')save({id:uid(),k:'task',phase:dep?'place':'avant',cat:'Perso',t:v.t.trim(),due:v.due||'',done:false,o:Date.now()});
     if(a==='job')save({id:uid(),k:'job',poste:v.poste.trim(),emp:(v.emp||'').trim(),statut:'À postuler',compat:'?',debut:''});
     closeSheet();buzz();toast('Enregistré');return}
-  if(f.id==='setup'){if(!ready)return;cfg={id:'config',k:'cfg',prenom:(v.prenom||'').trim(),depart:v.depart,ep0:v.ep0,obj:v.obj,objGain:v.objGain,objCar:'5000',taux:'1.75'};put(cfg);
+  if(f.id==='setup'){if(!ready)return;cfg={id:'config',k:'cfg',planV:PLANV,prenom:(v.prenom||'').trim(),depart:v.depart,ep0:v.ep0,obj:v.obj,objGain:v.objGain,objCar:'5000',taux:'1.75'};put(cfg);
     PLAN.forEach(([phase,cat,t,off],i)=>put({id:'p'+i+'-'+uid(),k:'task',phase,cat,t,due:dueFor(phase,off),done:false,o:i}));
     BAG.forEach((t,i)=>put({id:'b'+i+'-'+uid(),k:'task',phase:'valise',cat:'Valise',t,due:'',done:false,o:100+i}));render();toast('Ton plan est prêt !');return}
   if(f.id==='taskForm'){const t=$('#tTxt').value.trim();if(!t)return;save({id:uid(),k:'task',phase:$('#tPhase').value,cat:'Perso',t,due:$('#tDue').value,done:false,o:Date.now()});$('#tTxt').value='';$('#tDue').value='';return}
@@ -546,6 +598,7 @@ document.addEventListener('change',e=>{const el=e.target;
 document.addEventListener('focusout',e=>{const el=e.target;if(!el.matches||!el.matches('[contenteditable][data-f]'))return;const row=el.closest('[data-id]'),it=row&&items[row.dataset.id];const v=el.textContent.trim();if(it&&v&&v!==it[el.dataset.f])save({...it,[el.dataset.f]:v})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.matches&&e.target.matches('[contenteditable]')){e.preventDefault();e.target.blur()}});
 document.addEventListener('click',e=>{const t=e.target;
+  const tkb=t.closest('[data-tk]');if(tkb){buzz();const st=+tkb.dataset.st;save({id:'tk-'+tkb.dataset.tk,k:'ticket',st});if(st===2)toast('Ticket obtenu, bravo !');return}
   if(t.closest('[data-fab]')){openSheet();return}
   if(t.id==='sheet'){closeSheet();return}
   const ac=t.closest('button[data-act]');if(ac){openSheet(ac.dataset.act);return}
@@ -581,7 +634,10 @@ async function makeIcs(){
 
 // ---------- Démarrage ----------
 route();
-function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();ready=true;render();status(why)}
+function migrate(){if(!cfg||(cfg.planV||1)>=PLANV)return;const have=new Set(list('task').map(t=>t.t));
+  PLAN.forEach(([phase,cat,t,off],i)=>{if(!have.has(t))put({id:'p'+i+'-'+uid(),k:'task',phase,cat,t,due:dueFor(phase,off),done:false,o:i})});
+  put({...cfg,planV:PLANV});setTimeout(()=>toast('Nouvelles démarches ajoutées à ton plan'),600)}
+function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();ready=true;migrate();render();status(why)}
 goLocal('Données enregistrées sur ce téléphone.');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
