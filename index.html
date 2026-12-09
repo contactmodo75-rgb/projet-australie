@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Australie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Projet Australie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un coach de poche chaleureux et direct : peu de choses à la fois, toujours la prochaine étape.
+   IDEA: le carnet de route du PVT : bandeau terre rouge du centre australien, compte à rebours comme un tampon de passeport.
+   PICTURE: l'outil lui-même : compte à rebours géant + « ma semaine » + jauge d'épargne.
+   COLOUR and TYPE: terre rouge #b5442a dominante, océan #0f5c6e support, soleil #f2b632 accent ; Archivo + Inter.
+   LAYOUT: une colonne calme jusqu'à 900px, onglets en bas sur téléphone, en haut sur ordinateur ; leçons en plein écran. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131110);--ink:light-dark(#1d1a17,#f1ece6);--mut:light-dark(#6b625a,#a99f95);--line:light-dark(#ebe4dc,#2e2924);--card:light-dark(#faf6f1,#1d1916);--earth:#b5442a;--sea:light-dark(#0f5c6e,#5bbcd0);--sun:#f2b632;--ok:light-dark(#1f7a4a,#5fd093)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:30px;margin:0 0 4px}h3{font-size:19px;margin:0 0 8px}
+a{color:var(--sea)}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{background:var(--earth);color:#fff8f0;position:relative;overflow:hidden;padding:26px 0 30px}
+.hero svg{position:absolute;right:-50px;top:-50px;width:230px;height:230px}
+.hero .wrap{position:relative}
+.hero small{font-size:14px;opacity:.9}
+.big{font:800 clamp(56px,14vw,96px)/1 Archivo,sans-serif;margin:6px 0 2px;white-space:nowrap}
+.hero p{margin:4px 0 0;max-width:60ch}
+nav{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:12px;font-weight:600;color:var(--mut);text-decoration:none;min-height:56px;display:grid;place-items:center;gap:2px}
+nav a svg{width:22px;height:22px}
+nav a[aria-current=page]{color:var(--earth)}
+@media(min-width:760px){body{padding-bottom:0}nav{position:sticky;top:0;inset:auto;border-top:0;border-bottom:1px solid var(--line);justify-content:center;gap:8px}nav a{flex:none;display:flex;padding:14px;font-size:15px}}
+main{padding:max(18px,env(safe-area-inset-top)) 0 30px}
+section[hidden]{display:none}
+.lead{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+.card.sea{background:var(--sea);color:#fff}
+.num{font:800 34px/1.05 Archivo,sans-serif;white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+.card.sea .mut{color:#e6f4f7}
+.meter{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 6px}
+.card.sea .meter{background:rgba(255,255,255,.25)}
+.meter i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .5s}
+.row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1}
+.row.done .txt{text-decoration:line-through;color:var(--mut)}
+.due{display:block;font-size:13px;color:var(--mut);white-space:nowrap;padding-left:2px}
+.late{color:var(--earth);font-weight:600}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=tel],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+.txt{background:transparent!important;border-color:transparent!important;padding-left:2px!important;min-height:36px!important}
+.txt:hover,.txt:focus{border-color:var(--line)!important}
+.ce{display:block;border:1px solid transparent;border-radius:8px;padding:4px 2px;outline:0;overflow-wrap:anywhere}.ce:focus{border-color:var(--sea);background:var(--bg)}
+.dpick{width:44px!important;padding:9px 2px!important;color:transparent!important;flex:none}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--sea);flex:none;margin:0}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--sea);border-color:var(--sea);color:light-dark(#fff,#08262d)}
+button.sun{background:var(--sun);border-color:var(--sun);color:#2a1d00}
+button.x{min-width:40px;padding:0;color:var(--mut);background:transparent;border-color:transparent;font-size:22px;flex:none}
+button.x:hover{color:var(--earth)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+form.add{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:14px;padding:14px;background:var(--card);border-radius:14px}
+form.add .wide{grid-column:1/-1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.chips button{border-radius:99px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.group{margin:18px 0 4px;font:700 15px Archivo,sans-serif;color:var(--sea)}
+.empty{padding:18px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+.alert{background:light-dark(#fdeee9,#3a1d15);border-left:4px solid var(--earth);padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+.tip{background:light-dark(#fff6dc,#2c2510);border-left:4px solid var(--sun);padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25)}
+.kv b{white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
+.pill.no{background:light-dark(#fbe0d8,#3a1d15);color:var(--earth)}
+.setup{max-width:520px;margin:0 auto}
+.setup label,.lab{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-bottom:10px}
+details{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.info h3{margin-top:18px}.info p,.info li{max-width:68ch}.info ul{padding-left:20px;margin:6px 0}
+.status{font-size:13px;color:var(--mut);text-align:center;padding:10px 16px 20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:8px;align-items:center;z-index:30;max-width:92vw}
+.toast button{background:transparent;color:var(--sun);border:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px}
+td{padding:6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.hhead{display:flex;justify-content:space-between;align-items:end;margin:4px 0 14px}.hhead h1{font-size:30px}
+.count{position:relative;overflow:hidden;background:var(--earth);color:#fff8f0;border-radius:24px;padding:18px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 30px -12px rgba(181,68,42,.6)}
+.count>div{position:relative;z-index:1}.ring2{flex:none;position:relative;z-index:1}
+.cbig{font:800 46px/1 Archivo,sans-serif}.cbig span{font-size:17px;font-weight:600;margin-left:6px}
+.csub{font-size:15px;margin-top:4px;opacity:.95}.csub2{font-size:13px;opacity:.8;margin-top:2px}
+.csun{position:absolute;right:-60px;top:-70px;width:190px;height:190px;opacity:.55}
+.nextc{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;border:1px solid var(--line)}
+.tl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sea)}
+.ic{width:20px;height:20px;flex:none}.tl .ic{width:16px;height:16px}
+.nt{font:700 20px/1.25 Archivo,sans-serif;margin:8px 0 4px}
+.nextc .two{margin-top:12px}.nextc .two button{min-height:52px;border-radius:14px;display:flex;gap:8px;align-items:center;justify-content:center}
+button.ghost{background:transparent}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;text-decoration:none;color:var(--ink);min-height:132px;transition:transform .12s}
+.tile b{font:800 24px/1.1 Archivo,sans-serif;margin-top:6px;white-space:nowrap}.tile b small{font-size:15px;color:var(--mut)}
+.tile .mut{font-size:12px}.tile .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}.tile .bar i{display:block;height:100%;background:var(--sun)}
+.tile:active,.quick a:active,.nextc button:active,.alist button:active{transform:scale(.97)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px}.sec h3{margin:0}.sec a{font-weight:600;text-decoration:none}
+.menu{background:var(--card);border-radius:18px;border:1px solid var(--line);overflow:hidden}
+.menu details{background:transparent;border-radius:0;padding:0;margin:0;border-bottom:1px solid var(--line)}.menu details:last-child{border-bottom:0}
+.menu summary{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:56px;list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu summary span{flex:1}.mi{color:var(--sea)}.ch{color:var(--mut);transition:transform .2s}.menu details[open] .ch{transform:rotate(90deg)}
+.mbody{padding:0 16px 16px}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:12;width:60px;height:60px;border-radius:20px;border:0;background:var(--sea);color:light-dark(#fff,#08262d);display:grid;place-items:center;padding:0;box-shadow:0 10px 24px -8px rgba(15,92,110,.7)}
+.fab svg{width:28px;height:28px}.fab:active{transform:scale(.94)}
+@media(min-width:760px){.fab{bottom:28px;right:max(28px,calc(50vw - 480px))}}
+.sheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,0);transition:background .22s;display:flex;align-items:flex-end;justify-content:center}
+.sheet.open{background:rgba(0,0,0,.4)}
+.sheet .panel{width:100%;max-width:560px;background:var(--bg);border-radius:24px 24px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease-out;max-height:90vh;overflow:auto}
+.sheet.open .panel{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 14px}
+.sheet h3{font-size:22px;margin-bottom:12px}
+.alist{display:grid;gap:8px}.alist button{display:flex;align-items:center;gap:12px;min-height:58px;border-radius:16px;background:var(--card);text-align:left;font-size:17px}.alist span{flex:1}
+body.noscroll{overflow:hidden}
+.lnk{color:var(--sea);text-decoration:underline;cursor:pointer}
+.btnlike{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1px solid var(--line);font-weight:600;cursor:pointer}
+@media(display-mode:standalone){body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fab[hidden],.sheet[hidden]{display:none}
+section:not([hidden]){animation:fadein .22s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav{backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);background:color-mix(in srgb,var(--bg) 85%,transparent)}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.tiles .tile:first-child{grid-column:1/-1;min-height:0}.cbig{font-size:40px}.tiles{gap:8px}.tile{padding:12px 10px;border-radius:18px;min-height:124px}.tile b{font-size:19px}.hhead h1{font-size:26px}.count{padding:16px;gap:14px}.count .ring2{width:88px;height:88px}}
+@media(prefers-reduced-motion:reduce){section:not([hidden]){animation:none}.sheet,.sheet .panel{transition:none}}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.trio{gap:6px}.trio .card{padding:10px 8px}.trio .num{font-size:19px}.trio .mut{font-size:12px}}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.quick a,.quick button{display:grid;place-items:center;gap:2px;min-height:72px;padding:8px 2px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13px Inter,sans-serif}
+.quick b{font-size:24px;line-height:1}
+@media(max-width:600px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ main{padding:18px 0 24px}
+ h2{font-size:26px}.lead{font-size:14px}
+ nav{box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+ nav a{font-size:11px;min-height:60px}
+ nav a[aria-current=page] svg{background:light-dark(#fbe3db,#3a1d15);border-radius:99px;padding:3px 12px;width:46px;height:28px;box-sizing:border-box}
+ .card{padding:14px}.num{font-size:30px}
+ form.add{grid-template-columns:1fr;padding:12px}
+ form.add button{min-height:50px}
+ .grid{gap:10px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);scrollbar-width:none}
+ .chips button{flex:none}
+ .toast{bottom:calc(156px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav id="nav" aria-label="Sections">
+  <a href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#demarches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Démarches</a>
+  <a href="#argent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>Argent</a>
+  <a href="#travail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Travail</a>
+  <a href="#perth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Perth</a>
+</nav>
+
+<main><div class="wrap">
+<section id="v-accueil"><div id="home"></div></section>
+
+<section id="v-demarches" hidden>
+  <h2>Démarches</h2>
+  <p class="lead">Chaque démarche a sa date limite, calée sur un dimanche avant le départ. Coche au fur et à mesure. Touche le petit calendrier pour changer une date.</p>
+  <div class="chips" id="tFilter"></div>
+  <div id="taskList"></div>
+  <form class="add" id="taskForm">
+    <input type="text" id="tTxt" class="wide" placeholder="Nouvelle démarche" aria-label="Nouvelle démarche" required>
+    <select id="tPhase" aria-label="Moment"><option value="avant">Avant le départ</option><option value="place">Sur place</option><option value="valise">Valise</option><option value="retour">Au retour</option></select>
+    <input type="date" id="tDue" aria-label="Date limite">
+    <button class="pri">Ajouter</button>
+  </form>
+</section>
+
+<section id="v-argent" hidden>
+  <h2>Argent</h2>
+  <div class="chips" id="mMode"><button type="button" data-m="avant">Avant le départ (€)</button><button type="button" data-m="aus">En Australie (AUD)</button></div>
+  <div id="money"></div>
+</section>
+
+<section id="v-travail" hidden>
+  <h2>Travail</h2>
+  <p class="lead">Tes candidatures, tes jobs et tes paies. L'app vérifie le salaire minimum et la limite de 6 mois par employeur.</p>
+  <div id="work"></div>
+</section>
+
+<section id="v-perth" hidden class="info">
+  <h2>Découvrir Perth et l'Australie</h2>
+  <p class="lead">Repères pour tes premières semaines. Infos générales : vérifie toujours sur place ou sur les sites officiels.</p>
+  <div id="perthUrg"></div>
+  <h3>Les quartiers</h3>
+  <ul>
+    <li><b>Centre (CBD) et Northbridge</b> : tout est à pied, beaucoup d'auberges et de restaurants. La Perth Mosque est à Northbridge. Pratique pour les premiers jours, mais plus cher.</li>
+    <li><b>Victoria Park</b> : proche du centre, bien desservi, beaucoup de colocations, cafés et restaurants variés.</li>
+    <li><b>Mirrabooka et Balga</b> (nord) : grande communauté musulmane, mosquée, commerces halal, loyers plus bas. Plus loin du centre.</li>
+    <li><b>Thornlie et Cannington</b> (sud-est) : mosquée de Thornlie, boucheries et épiceries halal, train vers le centre.</li>
+    <li><b>Fremantle</b> : ville portuaire animée au sud-ouest, à environ 30 min en train.</li>
+    <li><b>Scarborough et la côte</b> : les plages, mais des loyers plus élevés.</li>
+  </ul>
+  <h3>Prier et manger halal</h3>
+  <ul>
+    <li>Mosquées connues : Perth Mosque (Northbridge), Thornlie, Mirrabooka. <a href="https://www.google.com/maps/search/mosque+Perth+WA">Voir les mosquées sur la carte</a>.</li>
+    <li>Halal : cherche le logo halal certifié. Beaucoup d'adresses à Mirrabooka, Thornlie, Northbridge et Victoria Park. N'hésite pas à demander « Is it halal? ».</li>
+    <li>Au travail : tu peux demander une courte pause pour prier. Dis-le dès l'entretien pour que ce soit clair.</li>
+  </ul>
+  <h3>Se déplacer</h3>
+  <ul>
+    <li><b>Transperth</b> gère les bus, les trains et le ferry. Prends une carte <b>SmartRider</b> : moins cher que les tickets papier.</li>
+    <li>Les bus <b>CAT</b> du centre-ville sont gratuits.</li>
+    <li><b>Conduire</b> : l'Australie-Occidentale n'accepte pas le permis international. Garde ton permis français avec sa traduction NAATI. On roule à gauche.</li>
+  </ul>
+  <h3>Les codes australiens</h3>
+  <ul>
+    <li>On se tutoie vite et on s'appelle « mate ». « No worries » veut dire « pas de souci », « arvo » veut dire « après-midi ».</li>
+    <li>Le soleil est très fort : crème solaire, chapeau et eau, surtout sur les chantiers.</li>
+    <li>À la plage, on se baigne entre les drapeaux rouges et jaunes.</li>
+    <li>À l'aéroport, déclare toute nourriture : les amendes sont lourdes.</li>
+    <li>Le pourboire n'est pas obligatoire.</li>
+  </ul>
+  <h3>Tes droits au travail</h3>
+  <ul>
+    <li>Salaire minimum national : <b>26,44 AUD de l'heure</b> depuis le 1er juillet 2026, <b>33,05 AUD</b> en contrat « casual ». Certaines conventions paient plus.</li>
+    <li>Toutes les heures sont payées, même un essai ou une formation.</li>
+    <li>Ton employeur verse en plus environ <b>12 % de « super »</b> (retraite). Tu peux le récupérer en partant (DASP), mais il est fortement taxé.</li>
+    <li>En PVT, l'impôt est de <b>15 %</b> jusqu'à 45 000 AUD par an. Donne ton TFN à chaque employeur.</li>
+    <li>En cas de problème : <a href="https://www.fairwork.gov.au">Fair Work</a>, au 13 13 94 (gratuit ; interprète au 13 14 50).</li>
+  </ul>
+  <p class="mut">Infos vérifiées le 9 décembre 2026.</p>
+</section>
+</div></main>
+<p class="status" id="status"></p>
+<div id="toastBox"></div>
+<button type="button" class="fab" data-fab aria-label="Ajouter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="Ajouter"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const fmt=(n,c)=>Math.round(n).toLocaleString('fr-FR')+(c==='AUD'?' AUD':' €');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addM=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const days=s=>Math.round((pd(s)-today())/864e5);
+const fd=(s,o)=>pd(s).toLocaleDateString('fr-FR',o||{weekday:'short',day:'numeric',month:'short'});
+const fdl=s=>pd(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const rel=n=>n===0?"aujourd'hui":n===1?'demain':n>0?`dans ${n} j`:`en retard de ${-n} j`;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- Plan de départ : [phase, catégorie, texte, décalage en jours ou date] ----------
+const PLAN=[
+ ['avant','Papiers',"Mettre l'avis de visa en lieu sûr (cloud) et l'imprimer",100],
+ ['avant','Papiers',"Vérifier que le passeport est valide jusqu'en 2028",100],
+ ['avant','Papiers',"Ajouter les rappels de l'app à l'agenda du téléphone",100],
+ ['avant','Voyage',"Comparer 3 assurances PVT (rapatriement, franchise, renouvelable)",72],
+ ['avant','Voyage',"Décider : billet aller simple ou aller-retour",72],
+ ['avant','Voyage',"Réserver le billet d'avion (avant le week-end de Pâques)",62],
+ ['avant','Papiers',"Demander la traduction NAATI du permis de conduire",56],
+ ['avant','Santé',"Rendez-vous chez le médecin et le dentiste",50],
+ ['avant','France',"Décider quoi faire de l'activité VTC et du véhicule",42],
+ ['avant','Voyage',"Souscrire l'assurance santé (6 mois, début le jour du départ)",35],
+ ['avant','Logement',"Réserver 2 semaines en chambre privée à Perth",35],
+ ['avant','France',"S'inscrire au registre des Français de l'étranger et sur Ariane",21],
+ ['avant','Argent',"Ouvrir le compte bancaire australien en ligne",20],
+ ['avant','Travail',"Écrire le CV en anglais (format australien, 1 à 2 pages)",14],
+ ['avant','Argent',"Préparer un relevé bancaire d'au moins 5 000 AUD",10],
+ ['avant','France',"Prévenir France Travail du départ",7],
+ ['avant','France',"Abonnements, adresse courrier, CPAM et mutuelle",7],
+ ['avant','Papiers',"Scanner passeport, visa, permis, assurance dans le cloud",5],
+ ['avant','Argent',"Vérifier Revolut et Bunq, garder un peu d'AUD en liquide",3],
+ ['place','Arrivée',"Déclarer toute nourriture à la douane",0],
+ ['place','Arrivée',"Acheter une SIM ou eSIM australienne",1],
+ ['place','Arrivée',"Prendre une carte SmartRider",1],
+ ['place','Argent',"Récupérer la carte bancaire en agence",3],
+ ['place','Papiers',"Demander le TFN (numéro fiscal) sur ato.gov.au",3],
+ ['place','Travail',"S'inscrire sur Seek, Indeed et 2 agences d'intérim",5],
+ ['place','Formation',"Passer la White Card (chantiers)",7],
+ ['place','Logement',"Chercher une chambre en colocation sur Flatmates",7],
+ ['place','Formation',"Se renseigner sur le permis cariste (forklift)",21],
+ ['place','Santé',"Renouveler l'assurance santé (6 mois de plus)",150],
+ ['place','France',"Déclaration de revenus française (en ligne)",'2027-05-20'],
+ ['place','Papiers',"Déclaration d'impôts australienne (année fiscale close au 30 juin)",'2027-07-20'],
+ ['retour','Argent',"Fermer le compte australien et rapatrier l'argent",392],
+ ['retour','Argent',"Récupérer la superannuation (DASP) après le départ",395]
+];
+const BAG=["Passeport","Avis de visa imprimé","Relevé bancaire (5 000 AUD minimum)","Attestation d'assurance","Permis + traduction NAATI","CV imprimés","Cartes Revolut et Bunq (rangées séparément)","Adaptateur prise australienne (type I)","Chargeur et batterie externe","Médicaments et ordonnances","Crème solaire et casquette","Chaussures de sécurité (chantier)","Vêtements chauds (hiver de juin à août)","Tapis de prière"];
+const CATS=['Logement','Voiture','Courses','Téléphone','Transport','Projet Australie','Loisirs','VTC','Chômage','Salaire','Autre'];
+const STATUTS=['À postuler','Candidature envoyée','Entretien','En poste','Terminé','Refusé'];
+
+// ---------- Données ----------
+let items={},cfg=null,col=null,mode='loading',ready=false,filter='todo',mMode=null,bMonth=iso(today()).slice(0,7);
+const LS='projet-australie-v2';
+const list=k=>Object.values(items).filter(i=>i.k===k);
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,cfg}))}catch(e){}}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');items=o.items||{};cfg=o.cfg||null}catch(e){}}
+function put(o){if(!ready)return;if(o.k==='cfg')cfg=o;else items[o.id]=o;
+  if(mode==='db')col.doc(o.id).set(o).catch(()=>status('Erreur de sauvegarde, réessaie dans un instant.'));else lsSave()}
+function save(o){put(o);render()}
+function del(id,quiet){if(!ready||!items[id])return;const old=items[id];delete items[id];
+  if(mode==='db')col.doc(id).delete().catch(()=>{});else lsSave();render();if(!quiet)toast('Supprimé',()=>save(old))}
+function status(t){$('#status').textContent=t}
+function toast(msg,undo){const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button type="button">Annuler</button>':''}</div>`;
+  const t=setTimeout(()=>b.innerHTML='',5000);const u=b.querySelector('button');if(u)u.onclick=()=>{clearTimeout(t);b.innerHTML='';undo()}}
+
+// ---------- Calculs ----------
+const C=()=>cfg||{};
+const departD=()=>pd(C().depart);
+const departed=()=>!!cfg&&today()>=departD();
+const visaEnd=()=>addM(add(departD(),1),12);
+function prevSunday(d){const x=add(d,-d.getDay());const t=today();return x<t?add(t,(7-t.getDay())%7):x}
+function dueFor(phase,off){if(typeof off==='string')return off;const D=departD();return iso(phase==='avant'?prevSunday(add(D,-off)):add(D,off+1))}
+function monthsLeft(){const T=today(),D=departD();let m=(D.getFullYear()-T.getFullYear())*12+D.getMonth()-T.getMonth();if(D.getDate()>=20)m++;return Math.max(1,m)}
+function saved(pot){return list('save').filter(s=>(s.pot||'depart')===pot).reduce((a,s)=>a+num(s.m),0)+(pot==='depart'?num(C().ep0):0)}
+const taux=()=>num(C().taux)||1.75;
+function paieCalc(p){const b=num(p.brut),h=num(p.h);return{b,h,net:b*0.85,sup:b*0.12,rate:h?b/h:0}}
+function ausTotals(){const ps=list('paie').map(paieCalc);const net=ps.reduce((a,p)=>a+p.net,0),sup=ps.reduce((a,p)=>a+p.sup,0);
+  const fl=list('flux').filter(f=>f.cur==='AUD');const inn=fl.filter(f=>f.sens==='in').reduce((a,f)=>a+num(f.m),0),out=fl.filter(f=>f.sens==='out').reduce((a,f)=>a+num(f.m),0);
+  return{net,sup,inn,out,epargne:net+inn-out}}
+
+// ---------- Navigation ----------
+const ROUTES=['accueil','demarches','argent','travail','perth'];
+function route(){const v=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
+  ROUTES.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.dataset.v=v;
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+// ---------- Rendu ----------
+function render(){if(!ready)return;$('[data-fab]').hidden=!cfg;if(!cfg){renderSetup();return}
+  renderHero();renderHome();renderTasks();renderMoney();renderWork();renderUrg()}
+function renderHero(){}
+function taskRow(t){const n=t.due?days(t.due):null;
+  return `<div class="row${t.done?' done':''}" data-id="${esc(t.id)}"><input type="checkbox" data-f="done" ${t.done?'checked':''} aria-label="Fait"><div class="grow"><span class="txt ce" contenteditable="true" role="textbox" data-f="t" aria-label="Démarche">${esc(t.t)}</span>${t.due?`<span class="due${n<0&&!t.done?' late':''}">${esc(fd(t.due))} · ${t.done?'fait':rel(n)}</span>`:''}</div><input type="date" class="dpick" data-f="due" value="${esc(t.due||'')}" aria-label="Changer la date" title="Changer la date"><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>`}
+const ICON={
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ euro:'<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10.5h9M4 13.5h9"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+ bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ up:'<path d="M12 19V5M5 12l7-7 7 7"/>',down:'<path d="M12 5v14M5 12l7 7 7-7"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+function ring(p,size,label){const r=44,c=2*Math.PI*r;return `<svg class="ring2" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--sun)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,Math.max(0,p)))}" transform="rotate(-90 50 50)"/>${label?`<text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Archivo,sans-serif">${label}</text>`:''}</svg>`}
+function renderHome(){
+  const all=list('task').filter(t=>t.phase!=='valise'),todo=all.filter(t=>!t.done&&t.due).sort((a,b)=>a.due<b.due?-1:1);
+  const dn=all.length-all.filter(t=>!t.done).length,pct=all.length?dn/all.length:0;
+  const next=todo[0],lim=iso(add(today(),7)),wk=todo.slice(1).filter(t=>t.due<=lim);
+  const D=C().depart,dep=departed();
+  const hello=new Date().getHours()<18?'Bonjour':'Bonsoir';
+  const dateTxt=today().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  let big,sub;
+  if(!dep){const n=days(D);big=`${n}<span>jour${n>1?'s':''}</span>`;sub=`avant le départ · ${fd(D,{day:'numeric',month:'long'})} pour Perth`}
+  else{const n=-days(D)+1,left=Math.round((visaEnd()-today())/864e5);big=`J${n}<span>en Australie</span>`;sub=left>0?`fin du visa dans ${left} jours`:'ton année de PVT est terminée'}
+  let s1;
+  if(!dep){const s=saved('depart'),o=num(C().obj)||7000,r=Math.max(0,o-s),m=monthsLeft();
+    s1=`<a class="tile" href="#argent"><span class="tl">${ic('euro')} Épargne</span><b>${fmt(s)}</b><span class="mut">sur ${fmt(o)}</span><span class="bar"><i style="width:${Math.min(100,s/o*100)}%"></i></span><span class="mut">${r?`${fmt(r/m)} / mois`:'Objectif atteint'}</span></a>`}
+  else{const a=ausTotals(),e=a.epargne/taux(),o=num(C().objGain)||20000;
+    s1=`<a class="tile" href="#argent"><span class="tl">${ic('euro')} Mis de côté</span><b>${fmt(e)}</b><span class="mut">sur ${fmt(o)}</span><span class="bar"><i style="width:${Math.min(100,Math.max(0,e/o*100))}%"></i></span><span class="mut">+ ${fmt(a.sup,'AUD')} de super</span></a>`}
+  const cur=dep?'AUD':'EUR',mo=iso(today()).slice(0,7),fl=list('flux').filter(f=>f.cur===cur&&(f.date||'').startsWith(mo));
+  const rest=fl.reduce((a,f)=>a+(f.sens==='in'?1:-1)*num(f.m),0);
+  const s2=`<a class="tile" href="#demarches"><span class="tl">${ic('list')} Démarches</span><b>${dn}<small> / ${all.length}</small></b><span class="mut">faites</span><span class="bar"><i style="width:${pct*100}%"></i></span><span class="mut">${todo.filter(t=>t.due<iso(today())).length?'<span class="late">'+todo.filter(t=>t.due<iso(today())).length+' en retard</span>':'à jour'}</span></a>`;
+  const s3=`<a class="tile" href="#argent"><span class="tl">${ic('clock')} Ce mois-ci</span><b style="color:${rest<0?'var(--earth)':'inherit'}">${fmt(rest,cur)}</b><span class="mut">reste du budget</span><span class="mut">${fl.length} opération${fl.length>1?'s':''}</span></a>`;
+  $('#home').innerHTML=`
+   <div class="hhead"><div><span class="mut" style="text-transform:capitalize">${esc(dateTxt)}</span><h1>${hello}${C().prenom?' '+esc(C().prenom):''}</h1></div></div>
+   <div class="count">${ring(pct,104,Math.round(pct*100)+'%')}<div><div class="cbig">${big}</div><div class="csub">${esc(sub)}</div><div class="csub2">${dn} démarche${dn>1?'s':''} faite${dn>1?'s':''} sur ${all.length}</div></div>
+     <svg class="csun" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="60" fill="#f2b632" opacity=".9"/><circle cx="100" cy="100" r="84" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="4 10" opacity=".6"/></svg></div>
+   ${next?`<div class="nextc" data-id="${esc(next.id)}"><span class="tl">${ic('check')} Prochaine étape</span><p class="nt">${esc(next.t)}</p><p class="mut ${days(next.due)<0?'late':''}">${esc(fd(next.due,{weekday:'long',day:'numeric',month:'long'}))} · ${rel(days(next.due))}</p>
+     <div class="two"><button type="button" class="ghost" data-later>Plus tard</button><button type="button" class="pri" data-doneid="${esc(next.id)}">${ic('check')} C'est fait</button></div></div>`:`<div class="nextc"><span class="tl">${ic('check')} Prochaine étape</span><p class="nt">Tout est fait. Bravo !</p></div>`}
+   <div class="tiles">${s1}${s2}${s3}</div>
+   ${wk.length?`<div class="sec"><h3>Aussi cette semaine</h3><a href="#demarches">Tout voir</a></div><div class="card">${wk.slice(0,4).map(taskRow).join('')}</div>`:''}
+   <div class="sec"><h3>Plus</h3></div>
+   <div class="menu">
+    <details><summary>${ic('bell','mi')}<span>Rappels sur mon téléphone</span>${ic('chev','ch')}</summary><div class="mbody">
+     <p class="mut">L'app ne peut pas envoyer de notifications. Ce bouton crée un fichier d'agenda : un rappel chaque dimanche à 10 h pour tes démarches, et un rappel le jour de chaque démarche. Refais-le si tu changes des dates.</p>
+     <button type="button" class="pri" id="ics" style="width:100%">Ajouter mes rappels à l'agenda</button><p class="mut" id="icsMsg"></p></div></details>
+    <details><summary>${ic('phone','mi')}<span>Installer sur l'écran d'accueil</span>${ic('chev','ch')}</summary><div class="mbody">
+     <p><b>iPhone</b> : ouvre ce lien dans <b>Safari</b>, touche Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».</p>
+     <p><b>Android</b> : ouvre ce lien dans <b>Chrome</b>, touche ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+     <p class="mut">L'app s'ouvre ensuite en plein écran, comme une vraie app, et marche même sans connexion.</p></div></details>
+    <details><summary>${ic('down','mi')}<span>Sauvegarder mes données</span>${ic('chev','ch')}</summary><div class="mbody">
+     <p class="mut">Tes données restent sur ce téléphone. Fais une sauvegarde chaque semaine : garde le fichier dans iCloud, Google Drive ou envoie-le-toi par e-mail. ${C().lastBackup?'Dernière sauvegarde : '+esc(fd(C().lastBackup,{day:'numeric',month:'long'}))+'.':'<b class="late">Aucune sauvegarde pour l\'instant.</b>'}</p>
+     <div class="two"><button type="button" class="pri" id="exp">Sauvegarder</button><label class="btnlike">Restaurer<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div></details>
+    <details><summary>${ic('gear','mi')}<span>Mes réglages</span>${ic('chev','ch')}</summary><div class="mbody">
+     <div class="grid" style="gap:4px 14px">
+       <label class="lab">Date de départ<input type="date" data-c="depart" value="${esc(C().depart)}"></label>
+       <label class="lab">Épargne au 9 déc. 2026 (€)<input type="number" inputmode="decimal" data-c="ep0" value="${esc(C().ep0)}"></label>
+       <label class="lab">Objectif avant départ (€)<input type="number" inputmode="decimal" data-c="obj" value="${esc(C().obj)}"></label>
+       <label class="lab">Objectif à ramener (€)<input type="number" inputmode="decimal" data-c="objGain" value="${esc(C().objGain)}"></label>
+       <label class="lab">Objectif voiture (AUD)<input type="number" inputmode="decimal" data-c="objCar" value="${esc(C().objCar)}"></label>
+       <label class="lab">Taux : 1 € = ? AUD<input type="number" step="0.01" inputmode="decimal" data-c="taux" value="${esc(C().taux)}"></label>
+     </div><p class="mut">Retour : pas encore décidé. Si tu changes la date de départ, modifie aussi les dates dans Démarches.</p></div></details>
+   </div>`;
+}
+// ---------- Bouton + et feuille d'ajout ----------
+const ACTIONS=[
+ {id:'save',t:"J'ai mis de côté",i:'euro',f:[['m','number','Montant (€)']]},
+ {id:'out',t:'Nouvelle dépense',i:'down',f:[['m','number','Montant'],['cat','select','Catégorie'],['t','text','Détail (facultatif)']]},
+ {id:'in',t:'Nouveau revenu',i:'up',f:[['m','number','Montant'],['cat','select','Catégorie'],['t','text','Détail (facultatif)']]},
+ {id:'task',t:'Nouvelle démarche',i:'list',f:[['t','text','Quoi ?'],['due','date','Pour quand ?']]},
+ {id:'job',t:'Nouvelle candidature',i:'bag',f:[['poste','text','Poste'],['emp','text','Employeur ou agence']]}];
+function openSheet(act){const sh=$('#sheet');sh.hidden=false;document.body.classList.add('noscroll');
+  const a=ACTIONS.find(x=>x.id===act);
+  if(!a){sh.querySelector('.panel').innerHTML=`<div class="grab"></div><h3>Ajouter</h3><div class="alist">${ACTIONS.map(x=>`<button type="button" data-act="${x.id}">${ic(x.i,'mi')}<span>${x.t}</span>${ic('chev','ch')}</button>`).join('')}</div>`;}
+  else{const cur=departed()?'AUD':'€';
+    sh.querySelector('.panel').innerHTML=`<div class="grab"></div><h3>${a.t}</h3><form id="sheetForm" data-act="${a.id}">${a.f.map(([n,type,l])=>type==='select'?`<label class="lab">${l}<select name="${n}">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>`:`<label class="lab">${n==='m'?(a.id==='save'?(departed()?'Montant (AUD), enveloppe voiture':'Montant (€)'):'Montant ('+cur+')'):l}<input name="${n}" type="${type}" ${type==='number'?'inputmode="decimal" step="any"':''} ${n==='m'||n==='t'&&a.id==='task'||n==='poste'?'required':''}></label>`).join('')}<button class="pri" style="width:100%;min-height:52px">Enregistrer</button></form>`;
+    setTimeout(()=>{const f=sh.querySelector('input');if(f)f.focus()},250)}
+  requestAnimationFrame(()=>sh.classList.add('open'))}
+function closeSheet(){const sh=$('#sheet');sh.classList.remove('open');document.body.classList.remove('noscroll');setTimeout(()=>{sh.hidden=true},220)}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+
+function renderTasks(){
+  const F={todo:'À faire',avant:'Avant le départ',place:'Sur place',valise:'Valise',retour:'Au retour',all:'Tout'};
+  $('#tFilter').innerHTML=Object.entries(F).map(([k,v])=>`<button type="button" data-filter="${k}" aria-pressed="${filter===k}">${v}</button>`).join('');
+  let ts=list('task');
+  if(filter==='todo')ts=ts.filter(t=>!t.done&&t.phase!=='valise');else if(filter!=='all')ts=ts.filter(t=>t.phase===filter);
+  ts.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:(a.o||0)-(b.o||0));
+  const all=list('task').filter(t=>t.phase!=='valise'),dn=all.filter(t=>t.done).length;
+  let html=`<p class="mut" style="margin:0">${dn} sur ${all.length} démarches faites</p><div class="meter"><i style="width:${all.length?dn/all.length*100:0}%"></i></div>`;
+  if(!ts.length)html+='<div class="empty">Rien ici. Bravo, ou ajoute une démarche ci-dessous.</div>';
+  else if(filter==='valise')html+=ts.map(taskRow).join('');
+  else{let last='';for(const t of ts){const g=t.due?pd(t.due).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'Sans date';if(g!==last){html+=`<div class="group">${esc(g.charAt(0).toUpperCase()+g.slice(1))}</div>`;last=g}html+=taskRow(t)}}
+  $('#taskList').innerHTML=html;
+}
+
+function renderMoney(){
+  if(!mMode)mMode=departed()?'aus':'avant';
+  document.querySelectorAll('#mMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mMode));
+  const cur=mMode==='aus'?'AUD':'EUR';
+  const fl=list('flux').filter(f=>f.cur===cur&&(f.date||'').startsWith(bMonth)).sort((a,b)=>a.date<b.date?1:-1);
+  const inn=fl.filter(f=>f.sens==='in').reduce((a,f)=>a+num(f.m),0),out=fl.filter(f=>f.sens==='out').reduce((a,f)=>a+num(f.m),0);
+  const monthName=pd(bMonth+'-01').toLocaleDateString('fr-FR',{month:'long'});
+  let top='';
+  if(mMode==='avant'){const s=saved('depart'),o=num(C().obj)||7000,r=Math.max(0,o-s),m=monthsLeft();
+    const deps=list('save').filter(x=>(x.pot||'depart')==='depart').sort((a,b)=>a.date<b.date?1:-1);
+    top=`<div class="card sea"><h3>Mon épargne pour le départ</h3><div class="num">${fmt(s)} <span style="font-size:18px">/ ${fmt(o)}</span></div><div class="meter"><i style="width:${Math.min(100,s/o*100)}%"></i></div>
+      <p style="margin:4px 0 0">${r?`Il manque ${fmt(r)} : environ <b>${fmt(r/m)} par mois</b> d'ici le départ.`:'Objectif atteint !'}</p></div>
+      <form class="add" data-form="save" data-pot="depart"><input type="number" name="m" inputmode="decimal" placeholder="Montant mis de côté (€)" aria-label="Montant" required><input type="date" name="date" value="${iso(today())}" aria-label="Date"><button class="pri">J'ai mis de côté</button></form>
+      ${deps.length?`<details><summary>Historique de l'épargne (${deps.length})</summary>${deps.map(d=>`<div class="row" data-id="${esc(d.id)}"><span class="grow">${esc(fd(d.date,{day:'numeric',month:'short',year:'numeric'}))}</span><b>${fmt(num(d.m))}</b><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>`).join('')}</details>`:''}`}
+  else{const a=ausTotals(),t=taux(),o=num(C().objGain)||20000,e=a.epargne/t,car=saved('voiture'),oc=num(C().objCar)||5000;
+    top=`<div class="card sea"><h3>Objectif : ramener ${fmt(o)}</h3><div class="num">${fmt(e)}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,e/o*100))}%"></i></div>
+      <div class="kv"><span>Salaires nets (estimés)</span><b>${fmt(a.net,'AUD')}</b></div><div class="kv"><span>Autres revenus</span><b>${fmt(a.inn,'AUD')}</b></div><div class="kv"><span>Dépenses</span><b>− ${fmt(a.out,'AUD')}</b></div><div class="kv"><span>Super à récupérer (avant taxe)</span><b>${fmt(a.sup,'AUD')}</b></div>
+      <p class="mut" style="margin:8px 0 0">Net estimé avec l'impôt PVT de 15 %. 1 € = ${t} AUD (modifiable dans les réglages).</p></div>
+      <div class="card" style="margin-top:14px"><h3>Enveloppe voiture</h3><div class="num">${fmt(car,'AUD')} <span style="font-size:18px">/ ${fmt(oc,'AUD')}</span></div><div class="meter"><i style="width:${Math.min(100,car/oc*100)}%"></i></div>
+      <form class="add" data-form="save" data-pot="voiture" style="background:var(--bg)"><input type="number" name="m" inputmode="decimal" placeholder="Montant (AUD)" aria-label="Montant" required><input type="date" name="date" value="${iso(today())}" aria-label="Date"><button class="pri">Ajouter</button></form></div>`}
+  $('#money').innerHTML=top+`
+    <h3 style="margin-top:24px">Budget du mois</h3>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="month" id="bMonth" value="${bMonth}" aria-label="Mois" style="width:auto"><span class="mut">${mMode==='avant'?'En euros':'En dollars australiens'}</span></div>
+    <div class="grid trio" style="margin-top:12px"><div class="card"><div class="mut">Revenus</div><div class="num">${fmt(inn,cur)}</div></div><div class="card"><div class="mut">Dépenses</div><div class="num">${fmt(out,cur)}</div></div><div class="card"><div class="mut">Reste en ${esc(monthName)}</div><div class="num" style="color:${inn-out<0?'var(--earth)':'var(--ok)'}">${fmt(inn-out,cur)}</div></div></div>
+    ${mMode==='aus'?'<p class="mut">Tes salaires se notent dans Travail. Ici : les autres revenus et toutes tes dépenses.</p>':''}
+    <form class="add" data-form="flux"><select name="sens" aria-label="Type"><option value="out">Dépense</option><option value="in">Revenu</option></select>
+      <select name="cat" aria-label="Catégorie">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+      <input type="number" name="m" inputmode="decimal" placeholder="Montant" aria-label="Montant" required><input type="text" name="t" placeholder="Détail (facultatif)" aria-label="Détail"><input type="date" name="date" value="${iso(today())}" aria-label="Date"><button class="pri">Ajouter</button></form>
+    <div style="margin-top:10px">${fl.length?fl.map(f=>`<div class="row" data-id="${esc(f.id)}"><span class="mut" style="width:4.5em;flex:none">${esc(fd(f.date,{day:'numeric',month:'short'}))}</span><span class="grow">${esc(f.cat)}${f.t?' · '+esc(f.t):''}</span><b style="white-space:nowrap;color:${f.sens==='in'?'var(--ok)':'inherit'}">${f.sens==='in'?'+':'−'} ${fmt(num(f.m),cur)}</b><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>`).join(''):'<div class="empty">Aucune ligne ce mois-ci.</div>'}</div>`;
+}
+
+function renderWork(){
+  const jobs=list('job').sort((a,b)=>STATUTS.indexOf(a.statut)-STATUTS.indexOf(b.statut));
+  const ps=list('paie').sort((a,b)=>a.date<b.date?1:-1);const MIN=26.44;
+  const alerts=jobs.filter(j=>j.statut==='En poste'&&j.debut).map(j=>{const end=addM(pd(j.debut),6),n=Math.round((end-today())/864e5);
+    return n<=30?`<div class="alert">${esc(j.emp||j.poste)} : la limite de 6 mois chez cet employeur ${n>=0?'tombe dans '+n+' jours':'est dépassée'} (${end.toLocaleDateString('fr-FR')}). Prévois la suite.</div>`:''}).join('');
+  const jobOpts=jobs.map(j=>`<option value="${esc(j.id)}">${esc(j.emp||j.poste)}</option>`).join('');
+  $('#work').innerHTML=`${alerts}
+   <h3>Mes candidatures et mes jobs</h3>
+   ${jobs.length?jobs.map(j=>`<div class="card" style="margin-bottom:10px" data-id="${esc(j.id)}"><div style="display:flex;gap:8px;align-items:center"><input type="text" class="txt" data-f="poste" value="${esc(j.poste)}" aria-label="Poste" style="font-weight:600"><button type="button" class="x" data-del aria-label="Supprimer">×</button></div>
+     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:6px">
+       <input type="text" data-f="emp" value="${esc(j.emp)}" placeholder="Employeur" aria-label="Employeur">
+       <select data-f="statut" aria-label="Statut">${STATUTS.map(s=>`<option ${s===j.statut?'selected':''}>${s}</option>`).join('')}</select>
+       <select data-f="compat" aria-label="Compatible avec ma religion"><option value="?" ${j.compat==='?'?'selected':''}>Compatible ? À vérifier</option><option value="oui" ${j.compat==='oui'?'selected':''}>Compatible</option><option value="non" ${j.compat==='non'?'selected':''}>Pas compatible</option></select>
+       <label class="lab" style="margin:0">Date de début<input type="date" data-f="debut" value="${esc(j.debut||'')}"></label></div>
+     ${j.compat==='non'?'<p style="margin:6px 0 0"><span class="pill no">Pas compatible</span> <span class="mut">À écarter.</span></p>':''}</div>`).join(''):'<div class="empty">Aucune candidature pour l\'instant.</div>'}
+   <form class="add" data-form="job"><input type="text" name="poste" placeholder="Poste (ex. manœuvre, livreur)" aria-label="Poste" required><input type="text" name="emp" placeholder="Employeur ou agence" aria-label="Employeur"><select name="statut" aria-label="Statut">${STATUTS.map(s=>`<option>${s}</option>`).join('')}</select><button class="pri">Ajouter</button></form>
+   <div class="tip">Avant d'accepter : pas d'alcool ni de porc à servir ou manipuler, et du temps pour prier. Pose la question à l'entretien.</div>
+   <h3 style="margin-top:24px">Mes paies</h3>
+   <form class="add" data-form="paie"><input type="date" name="date" value="${iso(today())}" aria-label="Date de paie"><select name="job" aria-label="Job"><option value="">Job…</option>${jobOpts}</select><input type="number" name="h" inputmode="decimal" placeholder="Heures" aria-label="Heures"><input type="number" name="brut" inputmode="decimal" placeholder="Brut (AUD)" aria-label="Brut" required><button class="pri">Ajouter</button></form>
+   ${ps.length?`<table class="stack" style="margin-top:10px"><thead><tr><th>Date</th><th>Job</th><th class="n">Heures</th><th class="n">Brut</th><th class="n">Net estimé</th><th class="n">Par heure</th><th></th></tr></thead><tbody>${ps.map(p=>{const c=paieCalc(p),j=items[p.job];const low=c.rate&&c.rate<MIN;
+     return `<tr data-id="${esc(p.id)}"><td>${esc(fd(p.date,{day:'numeric',month:'short'}))}</td><td>${esc(j?(j.emp||j.poste):'')}</td><td class="n">${c.h||''}</td><td class="n">${fmt(c.b,'AUD')}</td><td class="n">${fmt(c.net,'AUD')}</td><td class="n">${c.rate?c.rate.toFixed(2)+' AUD':''}${low?' <span class="pill no">trop bas</span>':''}</td><td><button type="button" class="x" data-del aria-label="Supprimer">×</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty" style="margin-top:10px">Tes paies apparaîtront ici, avec ton taux horaire.</div>'}
+   ${ps.some(p=>{const c=paieCalc(p);return c.rate&&c.rate<MIN})?`<div class="alert">Au moins une paie est sous le salaire minimum (26,44 AUD/h, 33,05 en casual). Contacte Fair Work au 13 13 94.</div>`:''}`;
+}
+
+function renderUrg(){
+  $('#perthUrg').innerHTML=`<div class="card" style="margin-bottom:8px"><h3>Urgences</h3>
+   <div class="kv"><span>Police, pompiers, ambulance</span><b>000</b></div><div class="kv"><span>Secours depuis un mobile</span><b>112</b></div><div class="kv"><span>Fair Work (travail)</span><b>13 13 94</b></div>
+   <div class="grid" style="margin-top:10px;gap:4px 14px"><label class="lab">Mon prénom<input type="text" data-c="prenom" value="${esc(C().prenom||'')}"></label><label class="lab">Mon contact d'urgence<input type="text" data-c="urgNom" value="${esc(C().urgNom)}" placeholder="Nom"></label><label class="lab">Son téléphone<input type="tel" data-c="urgTel" value="${esc(C().urgTel)}" placeholder="+33…"></label>
+   <label class="lab">Mon assurance<input type="text" data-c="assNom" value="${esc(C().assNom)}" placeholder="Nom de l'assureur"></label><label class="lab">Numéro d'assistance<input type="tel" data-c="assTel" value="${esc(C().assTel)}" placeholder="Numéro 24 h/24"></label></div></div>`;
+}
+
+function renderSetup(){
+  $('#home').innerHTML=`<div class="hhead"><div><span class="mut">Bienvenue</span><h1>G'day !</h1></div></div><form class="setup card" id="setup"><h3>Créer mon plan</h3>
+   <p class="mut">L'app va créer toutes tes démarches avec une date limite, ta liste de valise et tes objectifs. Tu pourras tout modifier ensuite.</p>
+   <label>Ton prénom<input type="text" name="prenom" autocomplete="given-name" required></label>
+   <label>Date de départ prévue<input type="date" name="depart" required></label>
+   <label>Épargne actuelle (€)<input type="number" name="ep0" placeholder="ex. 3000" inputmode="decimal" required></label>
+   <label>Objectif d'épargne avant le départ (€)<input type="number" name="obj" placeholder="ex. 7000" inputmode="decimal" required></label>
+   <label>Objectif à ramener (€)<input type="number" name="objGain" placeholder="ex. 20000" inputmode="decimal" required></label>
+   <p class="mut">Déjà une sauvegarde ? <label class="lnk">Restaurer un fichier<input type="file" id="imp" accept=".json,application/json" hidden></label></p>
+   <button class="pri" style="width:100%">Créer mon plan</button></form>`;
+}
+
+// ---------- Événements ----------
+document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();const v=Object.fromEntries(new FormData(f));
+  if(f.id==='sheetForm'){const a=f.dataset.act,dep=departed(),dt=iso(today());
+    if(a==='save')save({id:uid(),k:'save',pot:dep?'voiture':'depart',m:v.m,date:dt});
+    if(a==='out'||a==='in')save({id:uid(),k:'flux',sens:a,cat:v.cat,m:v.m,t:(v.t||'').trim(),date:dt,cur:dep?'AUD':'EUR'});
+    if(a==='task')save({id:uid(),k:'task',phase:dep?'place':'avant',cat:'Perso',t:v.t.trim(),due:v.due||'',done:false,o:Date.now()});
+    if(a==='job')save({id:uid(),k:'job',poste:v.poste.trim(),emp:(v.emp||'').trim(),statut:'À postuler',compat:'?',debut:''});
+    closeSheet();buzz();toast('Enregistré');return}
+  if(f.id==='setup'){if(!ready)return;cfg={id:'config',k:'cfg',prenom:(v.prenom||'').trim(),depart:v.depart,ep0:v.ep0,obj:v.obj,objGain:v.objGain,objCar:'5000',taux:'1.75'};put(cfg);
+    PLAN.forEach(([phase,cat,t,off],i)=>put({id:'p'+i+'-'+uid(),k:'task',phase,cat,t,due:dueFor(phase,off),done:false,o:i}));
+    BAG.forEach((t,i)=>put({id:'b'+i+'-'+uid(),k:'task',phase:'valise',cat:'Valise',t,due:'',done:false,o:100+i}));render();toast('Ton plan est prêt !');return}
+  if(f.id==='taskForm'){const t=$('#tTxt').value.trim();if(!t)return;save({id:uid(),k:'task',phase:$('#tPhase').value,cat:'Perso',t,due:$('#tDue').value,done:false,o:Date.now()});$('#tTxt').value='';$('#tDue').value='';return}
+  const kind=f.dataset.form;if(!kind)return;
+  if(kind==='save')save({id:uid(),k:'save',pot:f.dataset.pot,m:v.m,date:v.date||iso(today())});
+  if(kind==='flux')save({id:uid(),k:'flux',sens:v.sens,cat:v.cat,m:v.m,t:(v.t||'').trim(),date:v.date||iso(today()),cur:mMode==='aus'?'AUD':'EUR'});
+  if(kind==='job')save({id:uid(),k:'job',poste:v.poste.trim(),emp:(v.emp||'').trim(),statut:v.statut,compat:'?',debut:''});
+  if(kind==='paie')save({id:uid(),k:'paie',date:v.date,job:v.job,h:v.h,brut:v.brut});
+});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.c){if(cfg)save({...cfg,[el.dataset.c]:el.value});return}
+  if(el.id==='imp'&&el.files[0]){importData(el.files[0]);el.value='';return}
+  if(el.id==='bMonth'){bMonth=el.value||bMonth;renderMoney();return}
+  const f=el.dataset.f,row=el.closest('[data-id]');if(!f||!row)return;const it=items[row.dataset.id];if(!it)return;
+  const val=el.type==='checkbox'?el.checked:el.value;save({...it,[f]:val});
+  if(f==='done'&&val){const left=list('task').filter(t=>!t.done&&t.phase!=='valise').length;toast(left?`Bien joué ! Encore ${left} démarches.`:'Tout est fait, bravo !')}});
+document.addEventListener('focusout',e=>{const el=e.target;if(!el.matches||!el.matches('[contenteditable][data-f]'))return;const row=el.closest('[data-id]'),it=row&&items[row.dataset.id];const v=el.textContent.trim();if(it&&v&&v!==it[el.dataset.f])save({...it,[el.dataset.f]:v})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.matches&&e.target.matches('[contenteditable]')){e.preventDefault();e.target.blur()}});
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-fab]')){openSheet();return}
+  if(t.id==='sheet'){closeSheet();return}
+  const ac=t.closest('button[data-act]');if(ac){openSheet(ac.dataset.act);return}
+  const dn=t.closest('[data-doneid]');if(dn){const it=items[dn.dataset.doneid];if(it){buzz();save({...it,done:true});const left=list('task').filter(x=>!x.done&&x.phase!=='valise').length;toast(`Bien joué ! Encore ${left} démarches.`,()=>save({...it,done:false}))}return}
+  if(t.closest('[data-later]')){const r=t.closest('[data-id]'),it=r&&items[r.dataset.id];if(it){save({...it,due:iso(add(pd(it.due)<today()?today():pd(it.due),7))});toast('Reporté d\'une semaine',()=>save(it))}return}
+  const d=t.closest('[data-del]');if(d){const r=d.closest('[data-id]');if(r)del(r.dataset.id);return}
+  const fl=t.closest('[data-filter]');if(fl){filter=fl.dataset.filter;renderTasks();return}
+  const mm=t.closest('[data-m]');if(mm){mMode=mm.dataset.m;renderMoney();return}
+  if(t.id==='exp'){exportData();return}
+  if(t.id==='ics')makeIcs()});
+
+// ---------- Agenda (.ics) ----------
+const icsD=s=>s.replace(/-/g,'');
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+async function saveFile(name,data,type){try{const blob=new Blob([data],{type});const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==='AbortError')return false}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+async function exportData(){const ok=await saveFile('projet-australie-sauvegarde-'+iso(today())+'.json',JSON.stringify({app:'projet-australie',v:2,date:new Date().toISOString(),cfg,items},null,1),'application/json');
+  if(ok){save({...cfg,lastBackup:iso(today())});toast('Sauvegarde créée')}}
+function importData(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='projet-australie'||!o.items)throw 0;
+  const before={items,cfg};items=o.items;cfg=o.cfg||null;lsSave();render();toast('Données restaurées',()=>{items=before.items;cfg=before.cfg;lsSave();render()})}catch(e){toast("Ce fichier n'est pas une sauvegarde de l'app")}};r.readAsText(file)}
+async function makeIcs(){
+  const msg=$('#icsMsg');const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const until=icsD(iso(visaEnd()))+'T235959';const nextSun=add(today(),(7-today().getDay())%7);
+  const R=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Projet Australie//FR','CALSCALE:GREGORIAN'];
+  const rec=[['australie-dimanche','Australie : mes démarches de la semaine',icsD(iso(nextSun))+'T100000','RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL='+until,'Ouvre ton app Projet Australie et coche ce qui est fait.']];
+  for(const [id,s,st,rr,desc] of rec)R.push('BEGIN:VEVENT','UID:'+id+'@projet-australie','DTSTAMP:'+stamp,'DTSTART:'+st,'DURATION:PT15M',rr,'SUMMARY:'+icsEsc(s),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(s),'TRIGGER:PT0M','END:VALARM','END:VEVENT');
+  for(const t of list('task').filter(t=>!t.done&&t.due&&t.due>=iso(today())))
+    R.push('BEGIN:VEVENT','UID:task-'+t.id+'@projet-australie','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+icsD(t.due),'DTEND;VALUE=DATE:'+icsD(iso(add(pd(t.due),1))),'SUMMARY:'+icsEsc('Australie : '+t.t),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(t.t),'TRIGGER:PT9H','END:VALARM','END:VEVENT');
+  R.push('END:VCALENDAR');
+  const ok=await saveFile('rappels-projet-australie.ics',R.join('\r\n'),'text/calendar');msg.textContent=ok?'Ouvre le fichier pour ajouter les rappels à ton agenda.':"Le fichier n'a pas pu être créé.";
+}
+
+// ---------- Démarrage ----------
+route();
+function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();ready=true;render();status(why)}
+goLocal('Données enregistrées sur ce téléphone.');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
