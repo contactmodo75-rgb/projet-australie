@@ -356,17 +356,26 @@ function writeResume(){try{if(!('caches' in window)||!cfg)return;const T=iso(tod
   const ts=Object.values(items).filter(t=>t.k==='task'&&t.phase!=='valise'),todo=ts.filter(t=>!t.done&&t.due).sort((a,b)=>a.due<b.due?-1:1);
   const r={prenom:cfg.prenom||'',faites:ts.filter(t=>t.done&&t.doneAt>w0).length,semaine:todo.filter(t=>t.due>=T&&t.due<=w1).length,retard:todo.filter(t=>t.due<T).length,prochaine:todo[0]?todo[0].t:''};
   caches.open('australie-data').then(c=>c.put('/__resume',new Response(JSON.stringify(r),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
-const VAPID='BIFC5SKuHZDNI_18wUrpeE991i3P6yU2NnoAqrxR2EDSZFfnRADIRbsE9P7jmQUkYw-F03jBf_l9-jmvCC6kfds';
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+// la paire de clés est créée sur ce téléphone : Claude ne voit jamais la clé secrète
+async function vapidKeys(){let k=null;try{k=JSON.parse(localStorage.getItem('australie-vapid')||'null')}catch(e){}
+  if(k)return k;const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+  const pub=b64e(await crypto.subtle.exportKey('raw',kp.publicKey)),priv=(await crypto.subtle.exportKey('jwk',kp.privateKey)).d;
+  k={pub,priv};localStorage.setItem('australie-vapid',JSON.stringify(k));return k}
 function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function enablePush(){const out=$('#pushOut');
   try{if(isIOS&&!standalone){out.innerHTML='<b>Installe d\'abord l\'app sur l\'écran d\'accueil</b> (Plus › Installer), puis ouvre-la depuis son icône et reviens ici.';return}
    if(!('serviceWorker' in navigator)||!('PushManager' in window)){out.textContent="Ce téléphone ne permet pas les notifications (iPhone : iOS 16.4 minimum).";return}
    const perm=await Notification.requestPermission();if(perm!=='granted'){out.textContent="Notifications refusées. Tu peux les autoriser dans Réglages › Notifications › Australie.";return}
-   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
-   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-   const code=JSON.stringify(sub);save({...cfg,pushOn:iso(today())});writeResume();
-   $('#pushOut').innerHTML=`<p><b>Dernière étape :</b> copie ce code et envoie-le à Claude dans la conversation.</p><textarea id="pushCode" readonly rows="4" style="width:100%;font-size:12px">${esc(code)}</textarea><button type="button" class="pri" id="pushCopy" style="width:100%;margin-top:6px">Copier le code</button>`}
+   const k=await vapidKeys(),reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.pub)});
+   const code=JSON.stringify({...sub.toJSON(),publicKey:k.pub});save({...cfg,pushOn:iso(today())});writeResume();
+   $('#pushOut').innerHTML=`<p><b>1.</b> Copie ta clé secrète, puis colle-la dans GitHub (nom : <b>VAPID_PRIVATE_KEY</b>).</p>
+    <div class="two"><button type="button" class="pri" data-copy="pushKey">Copier la clé secrète</button><a class="btnlike" href="https://github.com/contactmodo75-rgb/projet-australie/settings/secrets/actions/new" target="_blank" rel="noopener">Ouvrir GitHub</a></div>
+    <textarea id="pushKey" readonly rows="1" style="position:absolute;left:-9999px">${esc(k.priv)}</textarea>
+    <p style="margin-top:12px"><b>2.</b> Copie ce code et colle-le dans la conversation avec Claude.</p>
+    <textarea id="pushCode" readonly rows="3" style="width:100%;font-size:12px">${esc(code)}</textarea><button type="button" class="pri" data-copy="pushCode" style="width:100%;margin-top:6px">Copier le code</button>`}
   catch(e){out.textContent='Erreur : '+(e&&e.message||e)}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');items=o.items||{};cfg=o.cfg||null}catch(e){}}
 function put(o){if(!ready)return;if(o.k==='cfg')cfg=o;else items[o.id]=o;
@@ -643,7 +652,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const mm=t.closest('[data-m]');if(mm){mMode=mm.dataset.m;renderMoney();return}
   if(t.id==='exp'){exportData();return}
   if(t.id==='pushOn'){enablePush();return}
-  if(t.id==='pushCopy'){const ta=$('#pushCode');ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast('Code copié : colle-le dans la conversation avec Claude')).catch(()=>{document.execCommand('copy');toast('Code copié')});return}
+  if(t.dataset.copy){const ta=document.getElementById(t.dataset.copy);ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast(t.dataset.copy==='pushKey'?'Clé copiée : colle-la dans GitHub':'Code copié : colle-le dans la conversation avec Claude')).catch(()=>{document.execCommand('copy');toast('Code copié')});return}
   if(t.id==='ics')makeIcs()});
 
 // ---------- Agenda (.ics) ----------
